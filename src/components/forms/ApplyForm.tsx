@@ -58,7 +58,7 @@ export function ApplyForm({ positions, stores }: { positions: string[]; stores: 
       <m.div role="status" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="grid place-items-center rounded-[var(--radius-card)] bg-leaf p-10 text-center text-white">
         <Icon3D name="check" className="size-20" />
         <p className="mt-6 font-display text-3xl">{c.sent}</p>
-        <p className="mt-3 max-w-sm text-white/80">{state.message}</p>
+        <p className="mt-3 max-w-sm text-white/90">{state.message}</p>
       </m.div>
     );
   }

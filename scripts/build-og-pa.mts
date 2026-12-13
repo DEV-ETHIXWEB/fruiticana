@@ -53,13 +53,13 @@ const home = page(`
   <div style="display:flex;flex-direction:column;justify-content:space-between;width:640px;padding:64px">
     <img src="${logo}" width="334" height="78" alt="">
     <div>
-      <div class="serif" style="font-size:70px;line-height:1.3;color:#0f3b26">${line1},</div>
+      <div class="serif" style="font-size:70px;line-height:1.3;color:#005a2b">${line1},</div>
       <div class="serif" style="font-size:70px;line-height:1.3;color:#e2231a">${line2}</div>
       <div style="margin-top:24px;font-size:28px;line-height:1.5;color:#4a463c">${storesLine}</div>
     </div>
     <div style="display:flex;gap:12px">
       <div class="pill" style="background:#e2231a">${pa.home.heroCtaSpecialsShort}</div>
-      <div class="pill" style="background:#0b7a3b">${pa.home.heroCtaStoreShort}</div>
+      <div class="pill" style="background:#007034">${pa.home.heroCtaStoreShort}</div>
     </div>
   </div>
   <img src="${photo}" style="width:560px;height:630px;object-fit:cover" alt="">
@@ -71,10 +71,10 @@ const storeCard = (s: (typeof stores)[number]) => {
   const where = `${s.street}, ${s.locality}, ${s.province} ${s.postalCode ?? ""}`.trim();
   const hours = `${s.isHeadOffice ? pa.stores.officeHours : pa.stores.openSevenDays} · ${formatHours(s, "pa")}`;
   return page(`
-<div style="display:flex;flex-direction:column;justify-content:space-between;width:1200px;height:630px;padding:72px;background:#0f3b26;color:#faf5ea">
+<div style="display:flex;flex-direction:column;justify-content:space-between;width:1200px;height:630px;padding:72px;background:#005a2b;color:#faf5ea">
   <div style="display:flex;align-items:center;justify-content:space-between">
     <div style="display:flex;background:#faf5ea;border-radius:20px;padding:14px 22px"><img src="${logo}" width="274" height="64" alt=""></div>
-    <div style="background:#f6d21c;color:#0f3b26;border-radius:999px;padding:10px 28px;font-size:28px;line-height:1.5">${pa.common.storeLocator}</div>
+    <div style="background:#f6d21c;color:#005a2b;border-radius:999px;padding:10px 28px;font-size:28px;line-height:1.5">${pa.common.storeLocator}</div>
   </div>
   <div>
     <div lang="en" style="font-size:34px;color:#f6d21c;letter-spacing:4px;text-transform:uppercase">Fruiticana</div>

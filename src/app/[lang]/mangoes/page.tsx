@@ -61,10 +61,10 @@ export default async function MangoesPage() {
         >
           {mangoBenefits.map((b, i) => (
             <MotionItem key={b.title} className={`flex w-[78%] shrink-0 snap-start flex-col rounded-[var(--radius-card)] p-6 text-forest-deep sm:w-[19rem] xl:w-auto ${i % 2 ? "bg-turmeric" : "bg-mango"}`}>
-              <span className="text-xs font-semibold tracking-[0.18em] uppercase opacity-80">0{i + 1}</span>
+              <span className="text-xs font-semibold tracking-[0.18em] uppercase opacity-90">0{i + 1}</span>
               <h3 className="mt-4 font-display text-2xl leading-tight">{b.title}</h3>
               <p className="mt-1 font-display text-[2rem] leading-tight italic">{b.stat}</p>
-              <p className="text-xs uppercase opacity-80">{b.unit}</p>
+              <p className="text-xs uppercase opacity-90">{b.unit}</p>
               <p className="mt-4 text-sm leading-relaxed text-forest-deep/90">{b.body}</p>
             </MotionItem>
           ))}
@@ -77,13 +77,13 @@ export default async function MangoesPage() {
           <ButtonLink href="/storefinder" variant="primary">{t.pages.findNearest}</ButtonLink>
         </Reveal>
         {/* Season alert: a sign-up to hear the day the new season's Rajan mangoes reach the stores */}
-        <Reveal id="mango-alert" delay={0.06} className="mt-4 grid scroll-mt-28 gap-6 rounded-[var(--radius-card)] bg-mango p-7 text-forest sm:p-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-center">
+        <Reveal id="mango-alert" delay={0.06} className="mt-4 grid scroll-mt-28 grid-cols-[minmax(0,1fr)] gap-6 rounded-[var(--radius-card)] bg-mango p-7 text-forest-deep sm:p-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-center">
           <div>
-            <p className="eyebrow text-forest/80">{t.pages.mangoAlertEyebrow}</p>
+            <p className="eyebrow text-forest-deep">{t.pages.mangoAlertEyebrow}</p>
             <h2 className="mt-3 font-display text-title text-forest">{t.pages.mangoAlertTitle}</h2>
-            <p className="mt-3 max-w-md text-forest/80">{t.pages.mangoAlertBody}</p>
+            <p className="mt-3 max-w-md text-forest-deep/90">{t.pages.mangoAlertBody}</p>
           </div>
-          <NewsletterForm tone="light" interest="rajan-mango-alert" button={t.pages.mangoAlertButton} note={t.pages.mangoAlertNote} noteClass="text-forest" />
+          <NewsletterForm tone="light" interest="rajan-mango-alert" button={t.pages.mangoAlertButton} note={t.pages.mangoAlertNote} noteClass="text-forest-deep" />
         </Reveal>
       </section>
 

@@ -29,6 +29,9 @@ const paths = {
   x: <path d="M4 4l16 16M20 4 4 20" />,
   youtube: <><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="m10 9 5 3-5 3V9Z" fill="currentColor" /></>,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+  fitWidth: <><path d="M4 4v16M20 4v16" /><path d="M8 12h8m-5.5-2.5L8 12l2.5 2.5m3-5L16 12l-2.5 2.5" /></>,
+  fitPage: <><rect x="6" y="3.5" width="12" height="17" rx="1.5" /><path d="M9 8h6M9 11.5h6M9 15h3.5" /></>,
   whatsapp: <><path d="M4.5 19.5 5.7 16A8 8 0 1 1 8 18.3l-3.5 1.2Z" /><path d="M9.2 8.8c-.4 2.6 2.3 5.6 5.4 5.8l1-1.3-1.8-1-.8.7a3.6 3.6 0 0 1-1.9-1.9l.7-.8-1-1.8-1.6.3Z" /></>,
 } as const;
 

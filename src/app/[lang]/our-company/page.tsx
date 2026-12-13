@@ -84,7 +84,7 @@ export default async function OurCompanyPage() {
               <Reveal as="li" key={i} delay={i * 0.07} className="bg-forest p-7">
                 <p className="font-display text-4xl text-turmeric italic">{m.year}</p>
                 <p className="mt-4 font-semibold">{m.title}</p>
-                <p className="mt-2 text-sm text-cream/65">{m.body}</p>
+                <p className="mt-2 text-sm text-cream/80">{m.body}</p>
               </Reveal>
             ))}
           </ol>

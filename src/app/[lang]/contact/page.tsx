@@ -44,10 +44,10 @@ export default async function ContactPage() {
                     <Icon name="mail" className="size-4" /> {settings.email}
                   </a>
                   <a href={`mailto:${settings.jobsEmail}`} className="flex items-center gap-3 hover:text-turmeric">
-                    <Icon name="heart" className="size-4" /> {settings.jobsEmail} <span className="text-xs text-cream/50">{t.contact.careersTag}</span>
+                    <Icon name="heart" className="size-4" /> {settings.jobsEmail} <span className="text-xs text-cream/75">{t.contact.careersTag}</span>
                   </a>
                 </div>
-                <p className="flex items-center gap-3 border-t border-cream/15 pt-5 text-sm text-cream/65">
+                <p className="flex items-center gap-3 border-t border-cream/15 pt-5 text-sm text-cream/80">
                   <Icon name="clock" className="size-4" /> {t.contact.officeHours(office ? formatHours(office, lang) : formatHours({ opens: "09:00", closes: "17:00" }, lang))}
                 </p>
               </div>

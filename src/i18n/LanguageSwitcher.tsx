@@ -61,7 +61,7 @@ export function LanguageSwitcher({ variant = "pill", tone = "light", className =
   const styles = {
     pill: `btn-glass ${tone === "dark" ? "btn-glass-dark text-cream" : "text-forest"} inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[0.85rem] font-semibold sm:gap-2 sm:px-3 xl:max-2xl:p-2.5`,
     menu: "btn-3d btn-cream flex items-center justify-center gap-2 rounded-full bg-cream py-3.5 text-sm font-semibold text-forest",
-    text: "inline-flex items-center gap-2 text-sm font-semibold hover:text-turmeric",
+    text: `inline-flex items-center gap-2 text-sm font-semibold ${tone === "dark" ? "hover:text-turmeric" : "hover:text-chili-deep"}`,
   }[variant];
 
   return (

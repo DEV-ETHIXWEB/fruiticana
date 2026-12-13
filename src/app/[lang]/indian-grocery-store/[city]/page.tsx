@@ -166,7 +166,7 @@ export default async function CityPage({ params }: Props) {
               <div className="flex h-full flex-col rounded-[var(--radius-card)] bg-leaf p-7 text-white">
                 <Icon3D name="flyer" className="-ml-1 size-16" />
                 <p className="mt-5 font-display text-2xl leading-tight">{t.stores.thisWeeksSpecials}</p>
-                <p className="mt-2 text-sm text-white/80">{t.city.aSpecialsNone(name)}</p>
+                <p className="mt-2 text-sm text-white/90">{t.city.aSpecialsNone(name)}</p>
                 <ButtonLink href="/flyers" variant="light" magnetic={false} className="mt-auto self-start">
                   {t.city.seeSpecials}
                 </ButtonLink>

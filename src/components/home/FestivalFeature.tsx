@@ -175,7 +175,7 @@ export async function FestivalFeature({ promo, daysLeft }: { promo: Promo; daysL
             </Reveal>
             {promo.steps.length > 0 && (
               <Reveal delay={0.18}>
-                <p className="mt-7 text-[0.7rem] font-semibold max-sm:sr-only lg:mt-[clamp(1.25rem,3.5svh,2rem)] tracking-[0.22em] text-cream/55 uppercase">{t.home.promoHow}</p>
+                <p className="mt-7 text-[0.7rem] font-semibold max-sm:sr-only lg:mt-[clamp(1.25rem,3.5svh,2rem)] tracking-[0.22em] text-cream/75 uppercase">{t.home.promoHow}</p>
                 <ol className="mt-3 grid grid-cols-3 max-sm:mt-6 gap-px overflow-hidden rounded-2xl bg-cream/10">
                   {promo.steps.map((s, i) => (
                     <li key={i} className="flex flex-col gap-1.5 bg-[#1b0f22] px-3 py-3 sm:flex-row sm:gap-3.5 sm:px-5 sm:py-4">
@@ -197,7 +197,7 @@ export async function FestivalFeature({ promo, daysLeft }: { promo: Promo; daysL
         <div className="flex flex-col gap-3 border-t border-cream/10 px-6 py-4 sm:py-5 lg:py-[clamp(0.9rem,2.5svh,1.25rem)] text-sm sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-14 xl:px-20">
           {promo.sponsors.length > 0 && (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="text-cream/55">{t.home.promoSponsors}</span>
+              <span className="text-cream/75">{t.home.promoSponsors}</span>
               {promo.sponsors.map((s, i) => (
                 <span key={s} className="inline-flex items-center gap-3 font-display text-[1.05rem] tracking-wide text-cream">
                   {i > 0 && <span aria-hidden className="size-1 rotate-45 bg-turmeric/70" />}
@@ -206,7 +206,7 @@ export async function FestivalFeature({ promo, daysLeft }: { promo: Promo; daysL
               ))}
             </p>
           )}
-          {promo.finePrint && <p className="text-[0.8rem] text-cream/50">{promo.finePrint}</p>}
+          {promo.finePrint && <p className="text-[0.8rem] text-cream/75">{promo.finePrint}</p>}
         </div>
       </div>
     </section>

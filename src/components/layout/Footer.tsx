@@ -28,8 +28,8 @@ const explore = [
   { key: "report", href: "/forced-and-child-labour-report-2024-25" },
 ] as const;
 
-const heading = "text-[0.75rem] font-semibold tracking-[0.2em] text-cream/65 uppercase";
-const link = "text-[0.9rem] text-cream/85 transition-colors hover:text-turmeric";
+const heading = "text-[0.75rem] font-semibold tracking-[0.2em] text-forest uppercase";
+const link = "text-[0.9rem] text-ink/85 transition-colors hover:text-chili-deep";
 
 export async function Footer({ settings, stores }: { settings: SiteSettings; stores: Store[] }) {
   const t = await getT();
@@ -40,17 +40,18 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
     retail.reduce<Record<string, number>>((acc, s) => ((acc[s.locality] = (acc[s.locality] ?? 0) + 1), acc), {}),
   ).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
+  // The weekly flyer's yellow, as the client asked: dark ink and brand green on it, all WCAG AA.
   return (
-    <footer className="grain relative overflow-hidden bg-forest-deep text-cream">
+    <footer className="relative overflow-hidden border-t border-ink/10 bg-flyer text-ink">
       {/* Phones: 2 cols. md-lg: brand row, 3 link columns, newsletter row. xl: single 12-col row. */}
       <div className="container-x relative z-10 grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-3 md:gap-x-8 xl:grid-cols-12 xl:gap-8 xl:py-14">
         {/* Brand */}
         <div className="col-span-2 md:col-span-3 md:flex md:items-end md:justify-between md:gap-8 xl:col-span-3 xl:block">
           <div>
           <Link href="/" aria-label={t.common.homeLink} className="inline-flex">
-            <Logo tone="light" className="w-[220px] sm:w-[244px]" />
+            <Logo tone="color" className="w-[220px] sm:w-[244px]" />
           </Link>
-          <p className="mt-4 max-w-[17rem] text-[0.9rem] leading-relaxed text-cream/70">
+          <p className="mt-4 max-w-[17rem] text-[0.9rem] leading-relaxed text-ink/80">
             {t.footer.tagline(settings.founded)}
           </p>
           </div>
@@ -62,7 +63,7 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t.footer.social(s.label)}
-                  className="grid size-10 place-items-center rounded-full ring-1 ring-cream/25 transition-[background-color,color,box-shadow] hover:bg-turmeric hover:text-forest hover:ring-turmeric"
+                  className="grid size-10 place-items-center rounded-full text-forest ring-1 ring-ink/25 transition-[background-color,color,box-shadow] hover:bg-forest hover:text-white hover:ring-forest"
                 >
                   <Icon name={socialIcon(s.label)} className="size-4" />
                 </a>
@@ -99,35 +100,35 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
 
         <div className="col-span-2 md:col-span-1 xl:col-span-2">
           <h2 className={heading}>{t.common.headOffice}</h2>
-          <address className="mt-4 text-[0.9rem] leading-relaxed text-cream/85 not-italic">
+          <address className="mt-4 text-[0.9rem] leading-relaxed text-ink/85 not-italic">
             {settings.headOffice.street}
             <br />
             {settings.headOffice.locality}, {settings.headOffice.province} {settings.headOffice.postalCode}
           </address>
           <div className="mt-3 flex flex-col gap-2 text-[0.9rem]">
-            <a href={tel} className="inline-flex items-center gap-2 text-cream hover:text-turmeric">
-              <Icon name="phone" className="size-3.5 text-turmeric" /> {settings.phone}
+            <a href={tel} className="inline-flex items-center gap-2 text-ink hover:text-chili-deep">
+              <Icon name="phone" className="size-3.5 text-forest" /> {settings.phone}
             </a>
-            <a href={`mailto:${settings.email}`} className="inline-flex items-center gap-2 text-cream hover:text-turmeric">
-              <Icon name="mail" className="size-3.5 text-turmeric" /> {settings.email}
+            <a href={`mailto:${settings.email}`} className="inline-flex items-center gap-2 text-ink hover:text-chili-deep">
+              <Icon name="mail" className="size-3.5 text-forest" /> {settings.email}
             </a>
           </div>
         </div>
 
-        <div className="col-span-2 md:col-span-3 md:grid md:grid-cols-[1fr_minmax(0,26rem)] md:items-center md:gap-8 md:border-t md:border-cream/10 md:pt-8 xl:col-span-3 xl:block xl:border-0 xl:pt-0">
+        <div className="col-span-2 md:col-span-3 md:grid md:grid-cols-[1fr_minmax(0,26rem)] md:items-center md:gap-8 md:border-t md:border-ink/15 md:pt-8 xl:col-span-3 xl:block xl:border-0 xl:pt-0">
           <div>
             <h2 className={heading}>{t.footer.newsletterTitle}</h2>
-            <p className="mt-4 mb-4 text-[0.9rem] text-cream/70 md:mb-0 xl:mb-4">{t.footer.newsletterBody}</p>
+            <p className="mt-4 mb-4 text-[0.9rem] text-ink/80 md:mb-0 xl:mb-4">{t.footer.newsletterBody}</p>
           </div>
           <div>
-            <NewsletterForm tone="dark" compact />
+            <NewsletterForm tone="light" compact />
             {settings.whatsappUrl && (
               <a
                 href={settings.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-track="WhatsApp channel"
-                className="mt-1 inline-flex items-center gap-2 px-5 text-[0.85rem] font-semibold text-turmeric hover:text-cream"
+                className="mt-1 inline-flex items-center gap-2 px-5 text-[0.85rem] font-semibold text-forest hover:text-chili-deep"
               >
                 <Icon name="whatsapp" className="size-4" /> {t.footer.whatsapp}
               </a>
@@ -137,9 +138,9 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
       </div>
 
       {/* Locations strip: every city links straight to its stores */}
-      <div className="relative z-10 border-t border-cream/10">
+      <div className="relative z-10 border-t border-ink/15">
         <div className="container-x flex flex-col gap-4 py-5 lg:flex-row lg:items-center lg:gap-6">
-          <Link href="/storefinder" className="group inline-flex shrink-0 items-center gap-2 text-[0.9rem] font-semibold text-turmeric">
+          <Link href="/storefinder" className="group inline-flex shrink-0 items-center gap-2 text-[0.9rem] font-semibold text-forest hover:text-chili-deep">
             <Icon name="pin" className="size-4" strokeWidth={2} /> {t.footer.storesCount(retail.length)}
             <Icon name="chevron" className="size-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
           </Link>
@@ -148,7 +149,7 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
               <li key={city}>
                 <Link
                   href={cityPath(city)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-cream/[0.06] px-3 py-1 text-[0.78rem] text-cream/85 ring-1 ring-cream/10 transition hover:bg-turmeric hover:text-forest"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/55 px-3 py-1 text-[0.78rem] text-ink ring-1 ring-ink/10 transition hover:bg-forest hover:text-white"
                 >
                   {t.places[city as keyof typeof t.places] ?? city} <span className="opacity-70">{n}</span>
                 </Link>
@@ -158,20 +159,20 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
         </div>
       </div>
 
-      <div className="relative z-10 border-t border-cream/10">
-        <div className="container-x flex flex-col gap-3 py-5 text-[0.78rem] text-cream/65 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative z-10 border-t border-ink/15">
+        <div className="container-x flex flex-col gap-3 py-5 text-[0.78rem] text-ink/75 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            {t.footer.rights(new Date().getFullYear())} <span className="ml-1 inline-block font-display whitespace-nowrap text-cream/80 italic">{t.footer.slogan}</span>
+            {t.footer.rights(new Date().getFullYear())} <span className="ml-1 inline-block font-display whitespace-nowrap text-forest italic">{t.footer.slogan}</span>
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <LanguageSwitcher variant="text" tone="dark" className="text-cream" />
-            <Link href="/privacy" className="hover:text-cream">
+            <LanguageSwitcher variant="text" tone="light" className="text-forest" />
+            <Link href="/privacy" className="hover:text-ink hover:underline">
               {t.footer.privacy}
             </Link>
-            <Link href="/site-map" className="hover:text-cream">
+            <Link href="/site-map" className="hover:text-ink hover:underline">
               {t.footer.siteMap}
             </Link>
-            <Link href="/forced-and-child-labour-report-2024-25" className="hover:text-cream">
+            <Link href="/forced-and-child-labour-report-2024-25" className="hover:text-ink hover:underline">
               {t.footer.supplyChain}
             </Link>
             <BackToTop />

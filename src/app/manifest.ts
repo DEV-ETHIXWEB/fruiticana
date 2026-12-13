@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: "#faf5ea",
-    theme_color: "#0f3b26",
+    theme_color: "#fcee05",
     // Install icons live in /public and are only fetched when the site is installed,
     // so they never compete with page content the way a large favicon would.
     icons: [

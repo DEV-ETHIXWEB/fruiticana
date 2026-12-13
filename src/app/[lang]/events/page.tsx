@@ -66,7 +66,7 @@ export default async function EventsPage() {
               <div>
                 <Icon3D name="calendar" className="size-20 -ml-1" />
                 <h2 className="mt-6 font-display text-[clamp(2rem,1.3rem+2vw,3.25rem)] leading-tight">{t.pages.noEvents}</h2>
-                <p className="mt-4 max-w-md text-forest/75">{t.pages.noEventsBody}</p>
+                <p className="mt-4 max-w-md text-forest-deep/90">{t.pages.noEventsBody}</p>
                 <ButtonLink href="/blog" variant="primary" className="mt-8">
                   {t.nav.stories}
                 </ButtonLink>

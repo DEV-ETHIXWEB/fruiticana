@@ -30,20 +30,22 @@ export default async function FlyersPage() {
     <>
       <PageHero eyebrow={t.common.weeklySpecials} title={t.flyers.title} intro={t.flyers.intro} crumbs={[{ name: t.common.weeklySpecials, path: PATH }]} />
 
-      <section className="container-x grid grid-cols-1 gap-12 pt-8 pb-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16 lg:pt-10 lg:pb-20">
+      {/* The flyer gets the full content width (the client asked for it larger and easier to read);
+          the "which flyer / shop from home / by email" cards sit underneath it. */}
+      <section className="container-x pt-4 pb-14 lg:pt-6 lg:pb-20">
         <Suspense
           fallback={
-            <div className="overflow-hidden rounded-[var(--radius-card)] bg-white p-3">
-              <Image src={flyers[0].image.src} alt={flyers[0].image.alt} width={flyers[0].image.width} height={flyers[0].image.height} preload sizes="(min-width: 1024px) 56rem, 100vw" className="h-auto w-full rounded-[1.35rem]" />
+            <div className="mx-auto mt-[5.5rem] max-w-[82rem] overflow-hidden rounded-[var(--radius-card)] bg-white p-1.5 sm:p-2.5">
+              <Image src={flyers[0].image.src} alt={flyers[0].image.alt} width={flyers[0].image.width} height={flyers[0].image.height} preload sizes="(min-width: 1408px) 1312px, (min-width: 1024px) calc(100vw - 6rem), 100vw" quality={90} className="h-auto w-full rounded-[1.25rem]" />
             </div>
           }
         >
           <FlyerViewer flyers={flyers} />
         </Suspense>
 
-        <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
-          <Reveal>
-            <div className="rounded-[var(--radius-card)] bg-paper p-6">
+        <aside className={`mx-auto mt-12 grid max-w-[82rem] gap-5 md:grid-cols-2 lg:mt-16 ${delivery.length > 0 || settings.whatsappUrl ? "xl:grid-cols-3" : ""}`}>
+          <Reveal className="h-full">
+            <div className="h-full rounded-[var(--radius-card)] bg-paper p-6">
               <p className="text-[0.75rem] font-semibold tracking-[0.18em] text-muted uppercase">{t.flyers.whichFlyer}</p>
               <ul className="mt-4 space-y-3 text-sm">
                 {flyers.map((f) => (
@@ -67,8 +69,8 @@ export default async function FlyersPage() {
             </div>
           </Reveal>
           {(delivery.length > 0 || settings.whatsappUrl) && (
-            <Reveal delay={0.04}>
-              <div className="rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-ink/[0.06]">
+            <Reveal delay={0.04} className="h-full">
+              <div className="h-full rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-ink/[0.06]">
                 <p className="font-display text-2xl text-forest">{t.flyers.shopFromHome}</p>
                 {delivery.length > 0 && <p className="mt-2 text-sm text-ink-soft">{t.flyers.shopFromHomeBody}</p>}
                 <ul className="mt-4 space-y-2">
@@ -107,8 +109,8 @@ export default async function FlyersPage() {
               </div>
             </Reveal>
           )}
-          <Reveal delay={0.08}>
-            <div className="grain relative overflow-hidden rounded-[var(--radius-card)] bg-forest p-6 text-cream">
+          <Reveal delay={0.08} className="h-full">
+            <div className="grain relative h-full overflow-hidden rounded-[var(--radius-card)] bg-forest p-6 text-cream">
               <div className="relative z-10">
                 <p className="font-display text-2xl">{t.flyers.byEmailTitle}</p>
                 <p className="mt-2 mb-5 text-sm text-cream/70">{t.flyers.byEmailBody}</p>

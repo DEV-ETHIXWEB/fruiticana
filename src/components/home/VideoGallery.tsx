@@ -129,7 +129,7 @@ export function VideoGallery({ videos, nonEmbeddable, intro }: { videos: Video[]
                 {i === active && <span className="absolute inset-0 ring-2 ring-turmeric ring-inset" />}
               </span>
               <span className="min-w-0 sm:px-1 lg:px-0">
-                <span className="block text-[0.75rem] font-semibold tracking-[0.18em] text-cream/45 uppercase sm:max-lg:sr-only">
+                <span className="block text-[0.75rem] font-semibold tracking-[0.18em] text-cream/75 uppercase sm:max-lg:sr-only">
                   0{i + 1}
                   {nonEmbeddable.includes(item.youtubeId) ? " · YouTube" : ""}
                 </span>

@@ -19,7 +19,7 @@ export default function StudioPage() {
             <li>Add <code className="rounded bg-cream/10 px-1.5">NEXT_PUBLIC_SANITY_PROJECT_ID</code> and <code className="rounded bg-cream/10 px-1.5">NEXT_PUBLIC_SANITY_DATASET</code> to <code className="rounded bg-cream/10 px-1.5">.env.local</code>.</li>
             <li>Run <code className="rounded bg-cream/10 px-1.5">npm run seed</code> to import every page, store, flyer and image from the current site.</li>
           </ol>
-          <p className="mt-6 text-sm text-cream/60">Until then the website runs on the bundled seed content, so nothing is ever blank.</p>
+          <p className="mt-6 text-sm text-cream/80">Until then the website runs on the bundled seed content, so nothing is ever blank.</p>
         </div>
       </main>
     );

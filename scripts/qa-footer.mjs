@@ -24,14 +24,14 @@ for (const width of [1440, 1280, 768, 390]) {
     const cv = document.createElement("canvas"); cv.width = cv.height = 1;
     const ctx = cv.getContext("2d", { willReadFrequently: true });
     const parse = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = "rgba(0,0,0,0)"; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data; return { r, g, b, a: a / 255 }; };
-    const bg = { r: 10, g: 40, b: 25 }; // forest-deep
+    const bg = parse(getComputedStyle(f).backgroundColor); // the footer's own colour (flyer yellow)
     const fails = [];
     for (const el of f.querySelectorAll("a, p, h2, h3, li, address, span, button")) {
       if (!el.childNodes.length || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
       const cs = getComputedStyle(el);
       if (cs.visibility === "hidden" || el.closest("[aria-hidden=true]")) continue;
       const c = parse(cs.color);
-      // resolve background: nearest opaque-ish bg, else forest-deep
+      // resolve background: nearest opaque-ish bg, else the footer's
       let b = bg, node = el;
       while (node && node !== f) { const bc = parse(getComputedStyle(node).backgroundColor); if (bc.a > 0.5) { b = bc; break; } node = node.parentElement; }
       const fg = { r: c.r * c.a + b.r * (1 - c.a), g: c.g * c.a + b.g * (1 - c.a), b: c.b * c.a + b.b * (1 - c.a) };

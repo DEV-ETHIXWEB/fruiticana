@@ -25,7 +25,8 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // The header always stays on screen (Locations / Specials are one tap away); once the page
-  // scrolls it condenses into a slim frosted bar instead of hiding.
+  // scrolls it condenses into a slimmer bar instead of hiding. It is always the flyer's yellow
+  // (the client's request), so the colour logo and dark text work over every page.
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
 
   // Close menus on navigation (state adjusted during render, no effect round-trip).
@@ -46,8 +47,6 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
   const isActive = (href: string, children?: readonly { href: string }[]) =>
     pathname === href || (href !== "/" && pathname.startsWith(href + "/")) || Boolean(children?.some((c) => pathname === c.href));
 
-  // Over the homepage video (top of page, nothing open) the header switches to light-on-dark.
-  const onDark = pathname === "/" && !scrolled && !open && !mobile;
 
   const enter = (label: string) => {
     clearTimeout(closeTimer.current);
@@ -81,13 +80,13 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
 
         <div
           className={`transition-[background-color,box-shadow,backdrop-filter] duration-500 ${
-            scrolled || open ? "bg-cream/85 shadow-[0_1px_0_rgb(28_26_21/0.08)] backdrop-blur-xl backdrop-saturate-150" : "bg-transparent"
-          }`}
+            scrolled || open ? "shadow-[0_1px_0_rgb(28_26_21/0.1),0_10px_30px_-18px_rgb(28_26_21/0.45)]" : "shadow-[0_1px_0_rgb(28_26_21/0.08)]"
+          } bg-flyer`}
         >
           <div className={`container-x flex items-center justify-between gap-3 transition-[height] sm:gap-6 duration-500 ${scrolled ? "h-[4.25rem]" : "h-20 lg:h-24"}`}>
             <Link href="/" className="relative shrink-0" aria-label={t.common.homeLink}>
               <Logo
-                tone={onDark ? "light" : "color"}
+                tone="color"
                 preload
                 className={`transition-[width] duration-500 ${scrolled ? "w-[min(172px,44vw)] max-[380px]:w-[39vw] lg:w-[190px]" : "w-[min(196px,44vw)] max-[380px]:w-[39vw] lg:w-[244px] xl:max-2xl:w-[210px]"}`}
               />
@@ -103,7 +102,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
                       <Link
                         href={item.href}
                         className={`group relative flex items-center gap-1 rounded-full px-2.5 py-2 text-[0.88rem] font-medium whitespace-nowrap transition-colors 2xl:px-3 2xl:text-[0.9rem] ${
-                          onDark ? (active ? "text-turmeric" : "text-cream/90 hover:text-white") : active ? "text-forest" : "text-ink/75 hover:text-ink"
+                          active ? "text-forest" : "text-ink/80 hover:text-ink"
                         }`}
                         aria-expanded={children ? open === item.label : undefined}
                         onFocus={() => children && enter(item.label)}
@@ -153,7 +152,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
             </nav>
 
             <div className="flex items-center gap-2">
-              <LanguageSwitcher tone={onDark ? "dark" : "light"} />
+              <LanguageSwitcher tone="light" />
               {/* The two red / green header buttons from the original site, kept on purpose. */}
               <Link
                 href="/storefinder"
@@ -169,7 +168,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
               </Link>
               <button
                 type="button"
-                className={`relative grid size-11 place-items-center rounded-full text-cream transition-colors xl:hidden ${onDark ? "bg-cream/15 ring-1 ring-cream/30 backdrop-blur" : "bg-forest"}`}
+                className={`relative grid size-11 place-items-center rounded-full bg-forest text-cream transition-colors xl:hidden`}
                 aria-label={mobile ? t.header.closeMenu : t.header.openMenu}
                 aria-expanded={mobile}
                 aria-controls="mobile-menu"
@@ -198,7 +197,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
                   <m.li key={item.label} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.05, duration: 0.6, ease: EASE }}>
                     <Link href={item.href} className="flex items-baseline justify-between py-4 font-display text-[2rem] leading-none">
                       {item.label}
-                      <span className="font-sans text-xs tracking-widest text-cream/40">0{i + 1}</span>
+                      <span className="font-sans text-xs tracking-widest text-cream/70">0{i + 1}</span>
                     </Link>
                     {item.children && (
                       <ul className="-mt-1 flex flex-wrap gap-2 pb-4">
@@ -222,7 +221,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
                   <Icon name="flyer" className="size-4" /> {t.common.specials}
                 </Link>
                 <LanguageSwitcher variant="menu" className="col-span-2" />
-                <a href={`tel:+1${phone.replace(/\D/g, "")}`} className="col-span-2 mt-2 text-center text-sm text-cream/60">
+                <a href={`tel:+1${phone.replace(/\D/g, "")}`} className="col-span-2 mt-2 text-center text-sm text-cream/80">
                   {t.header.headOfficePhone(phone)}
                 </a>
               </m.div>

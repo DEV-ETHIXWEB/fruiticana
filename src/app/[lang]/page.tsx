@@ -5,6 +5,7 @@ import { CampaignRail } from "@/components/home/CampaignRail";
 import { FestivalFeature } from "@/components/home/FestivalFeature";
 import { Hero } from "@/components/home/Hero";
 import { QuickActions } from "@/components/home/QuickActions";
+import { QuickRail } from "@/components/home/QuickRail";
 import { NewsVideo } from "@/components/home/NewsVideo";
 import { VideoGallery } from "@/components/home/VideoGallery";
 import { Counter, Reveal, SplitHeading, ZoomSettle } from "@/components/motion/primitives";
@@ -70,6 +71,8 @@ export default async function HomePage() {
   return (
     <>
       <Hero storeCount={retail.length} />
+      {/* Floating Weekly Specials / Store Locations tabs on the left edge (client request) */}
+      <QuickRail />
 
       {festival && <FestivalFeature promo={festival.promo} daysLeft={festival.daysLeft} />}
 
@@ -141,7 +144,7 @@ export default async function HomePage() {
                     accentClassName="italic text-turmeric"
                   />
                   {videos[0]?.caption && (
-                    <p className="show-when-roomy mt-4 text-[0.92rem] leading-relaxed text-cream/65 italic">“{videos[0].caption.replace(/^@diljitdosanjh[^,]*,\s*/i, "")}”</p>
+                    <p className="show-when-roomy mt-4 text-[0.92rem] leading-relaxed text-cream/80 italic">“{videos[0].caption.replace(/^@diljitdosanjh[^,]*,\s*/i, "")}”</p>
                   )}
                 </div>
               }
@@ -235,7 +238,7 @@ export default async function HomePage() {
                   <Image src={photos.president.src} alt={photos.president.alt} width={64} height={64} className="size-14 rounded-full object-cover ring-2 ring-turmeric ring-offset-4 ring-offset-forest-deep" />
                   <span>
                     <span className="block font-display text-xl text-cream">{settings.presidentName}</span>
-                    <span className="block text-sm text-cream/65">{t.home.presidentTitle(settings.presidentTitle)}</span>
+                    <span className="block text-sm text-cream/80">{t.home.presidentTitle(settings.presidentTitle)}</span>
                   </span>
                 </span>
                 <Link href="/our-company" className="group/btn ml-auto inline-flex items-center gap-2 text-sm font-semibold text-turmeric">
@@ -246,7 +249,7 @@ export default async function HomePage() {
           </figure>
 
           <div>
-            <p className="text-[0.75rem] font-semibold tracking-[0.18em] text-cream/60 uppercase">{t.home.promiseTitle}</p>
+            <p className="text-[0.75rem] font-semibold tracking-[0.18em] text-cream/80 uppercase">{t.home.promiseTitle}</p>
             <ul className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:block sm:space-y-3">
               {[
                 { icon: "leaf" as const, title: t.home.promiseFresh, body: t.home.promiseFreshBody, href: "/farm-to-table" },

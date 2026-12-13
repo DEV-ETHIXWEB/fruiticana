@@ -13,13 +13,17 @@
   --color-ink-soft: #4a463c;
   --color-muted: #686252;
 
-  --color-leaf: #0b7a3b;      /* logo green */
-  --color-leaf-bright: #18a14f;
-  --color-forest: #0f3b26;    /* deep brand green */
-  --color-forest-deep: #0a2819;
+  /* Greens are the logo's own green (#007034, traced from the original artwork), per the
+     client's brand identity: leaf is the exact logo green, forest and forest-deep are
+     deeper shades of the same hue for text, panels and hovers. */
+  --color-leaf: #007034;      /* logo green */
+  --color-leaf-bright: #0a8f45;
+  --color-forest: #005a2b;    /* brand green, deeper for text and panels (keeps WCAG AA) */
+  --color-forest-deep: #003a1a;
   --color-chili: #e2231a;     /* logo red */
   --color-chili-deep: #b5170f;
   --color-turmeric: #f6d21c;  /* brand yellow */
+  --color-flyer: #fcee05;     /* the weekly flyer's yellow: header and footer */
   --color-mango: #f39a1e;
   --color-saffron: #a84d0d; /* deep saffron: AA on cream and paper */
 
@@ -259,8 +263,8 @@ html.lenis, html.lenis body { height: auto; }
   }
   .btn-3d:disabled { transform: none; }
   .btn-chili { --btn-edge: rgb(110 8 4 / 0.38); --btn-glow: rgb(226 35 26 / 0.6); }
-  .btn-leaf { --btn-edge: rgb(4 48 22 / 0.4); --btn-glow: rgb(11 122 59 / 0.55); }
-  .btn-forest { --btn-edge: rgb(0 0 0 / 0.42); --btn-glow: rgb(10 40 25 / 0.55); }
+  .btn-leaf { --btn-edge: rgb(0 50 22 / 0.4); --btn-glow: rgb(0 112 52 / 0.55); }
+  .btn-forest { --btn-edge: rgb(0 0 0 / 0.42); --btn-glow: rgb(0 68 31 / 0.55); }
   .btn-turmeric { --btn-edge: rgb(150 100 0 / 0.38); --btn-glow: rgb(200 150 0 / 0.55); }
   .btn-cream { --btn-edge: rgb(140 110 60 / 0.28); --btn-glow: rgb(10 40 25 / 0.32); }
 

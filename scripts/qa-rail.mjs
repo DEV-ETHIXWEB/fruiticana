@@ -1,4 +1,5 @@
-// Checks that the sticky language tab (right edge) never sits on top of a link, button,
+// Checks that the sticky language tab (right edge) and the homepage's Weekly Specials / Store
+// Locations tabs (left edge, shown once scrolled past the hero) never sit on top of a link, button,
 // form field or any visible text: on every sitemap page (both languages), at four viewports, scrolled top to bottom.
 // Usage: node scripts/qa-rail.mjs   Env: QA_BASE (default http://localhost:4318)
 import { chromium } from "playwright";
@@ -14,8 +15,11 @@ for (const [width, height] of viewports) {
   for (const route of routes) {
     await page.goto(base + route, { waitUntil: "networkidle" });
     const hits = await page.evaluate(async () => {
-      const rail = [...document.querySelectorAll("nav[data-qa-i18n-skip]")].find((n) => getComputedStyle(n).position === "fixed");
-      if (!rail) return ["NO RAIL"];
+      const langRail = [...document.querySelectorAll("nav[data-qa-i18n-skip]")].find((n) => getComputedStyle(n).position === "fixed");
+      if (!langRail) return ["NO RAIL"];
+      const quickRail = document.querySelector("nav[data-qa-rail='quick']");
+      const rails = [langRail, quickRail].filter(Boolean);
+      const inRail = (el) => rails.some((r) => r.contains(el));
       const found = new Set();
       // the part of an element you can actually see: its box cut by every clipping ancestor
       const visibleBox = (el, b) => {
@@ -30,10 +34,12 @@ for (const [width, height] of viewports) {
       };
       for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.5) {
         scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 90));
+        await new Promise((r) => setTimeout(r, quickRail ? 650 : 90)); // the quick tabs slide in over 0.5s
+        for (const rail of rails) {
+        if (rail.inert) continue; // hidden (quick tabs before the hero is passed / over the footer)
         const r = [...rail.querySelectorAll("a,span")].map((e) => e.getBoundingClientRect()).filter((b) => b.width && b.height).reduce((a, b) => ({ left: Math.min(a.left, b.left), top: Math.min(a.top, b.top), right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) }));
         for (const el of document.querySelectorAll("a[href],button,input,select,textarea,[role=button],iframe")) {
-          if (rail.contains(el)) continue;
+          if (inRail(el)) continue;
           const raw = el.getBoundingClientRect();
           const b = visibleBox(el, raw);
           const cs = getComputedStyle(el);
@@ -50,7 +56,7 @@ for (const [width, height] of viewports) {
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           const el = n.parentElement;
-          if (!el || !n.textContent.trim() || rail.contains(el) || el.closest("[class*='overflow-x'],[class*='snap-x'],[aria-hidden='true'],.sr-only")) continue;
+          if (!el || !n.textContent.trim() || inRail(el) || el.closest("[class*='overflow-x'],[class*='snap-x'],[aria-hidden='true'],.sr-only")) continue;
           const cs = getComputedStyle(el);
           if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
           const range = document.createRange();
@@ -61,6 +67,7 @@ for (const [width, height] of viewports) {
             const oy = Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top);
             if (ox > 2 && oy > 2) found.add(`text "${n.textContent.trim().slice(0, 40)}" overlap ${Math.round(ox)}px`);
           }
+        }
         }
       }
       return [...found];

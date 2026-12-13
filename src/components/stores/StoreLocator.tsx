@@ -256,7 +256,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
               className={`shrink-0 rounded-full px-4 py-2 text-[0.82rem] font-medium transition-colors ${city === c ? "btn-3d btn-leaf bg-leaf text-white" : "bg-cream text-ink/75 hover:text-ink"}`}
             >
               {c === "All" ? t.stores.all : c}
-              {c !== "All" && <span className={`ml-1.5 ${city === c ? "text-white/90" : "text-muted"}`}>{stores.filter((s) => s.city === c).length}</span>}
+              {c !== "All" && <span className={`ml-1.5 ${city === c ? "text-white/90" : "text-muted"}`}>{stores.filter((s) => s.city === c && !s.isHeadOffice).length}</span>}
             </button>
           ))}
         </div>

@@ -175,7 +175,7 @@ export default async function StorePage({ params }: PageProps<"/[lang]/storefind
               <div className="flex h-full flex-col rounded-[var(--radius-card)] bg-leaf p-7 text-white">
                 <Icon3D name="flyer" className="size-16 -ml-1" />
                 <p className="mt-5 font-display text-2xl leading-tight">{t.stores.thisWeeksSpecials}</p>
-                <p className="mt-2 text-sm text-white/80">{t.stores.noFlyer(store.locality)}</p>
+                <p className="mt-2 text-sm text-white/90">{t.stores.noFlyer(store.locality)}</p>
                 <ButtonLink href={tel} variant="light" magnetic={false} arrow={false} className="mt-auto self-start">
                   <span className="inline-flex items-center gap-2"><Icon name="phone" className="size-4" /> {store.phone}</span>
                 </ButtonLink>

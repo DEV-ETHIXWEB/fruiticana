@@ -22,7 +22,7 @@ export async function QuickActions({ flyers, stores }: { flyers: Flyer[]; stores
           <div className="relative z-10 max-w-[19rem] sm:max-w-[56%] lg:max-w-[19rem] xl:max-w-[56%]">
             <Icon3D name="flyer" className="hidden size-16 -ml-1 sm:block" />
             <h2 className="font-display text-[clamp(2.1rem,1.5rem+1.6vw,2.6rem)] leading-[1] tracking-tight sm:mt-6">{t.common.weeklySpecials}</h2>
-            <p className="mt-3 text-white/80">{t.home.specialsBody}</p>
+            <p className="mt-3 text-white/90">{t.home.specialsBody}</p>
           </div>
           <ul className="relative z-10 mt-auto flex flex-wrap gap-2 pt-6 sm:max-w-[60%] sm:pt-8 lg:max-w-none xl:max-w-[60%]">
             {flyers.map((f) => (
@@ -51,7 +51,7 @@ export async function QuickActions({ flyers, stores }: { flyers: Flyer[]; stores
             <div className="max-w-[19rem]">
               <Icon3D name="pin" className="hidden size-16 -ml-1 sm:block" />
               <h2 className="font-display text-[clamp(2.1rem,1.5rem+1.6vw,2.6rem)] leading-[1] tracking-tight sm:mt-6">{t.home.findTitle}</h2>
-              <p className="mt-3 text-forest/75">{t.home.findBody(retail.length)}</p>
+              <p className="mt-3 text-forest-deep/90">{t.home.findBody(retail.length)}</p>
             </div>
           </div>
           <div aria-hidden className="pointer-events-none absolute right-[5%] bottom-[4%] -z-10 pr-[0.06em] font-display text-[30cqw] leading-[0.8] text-forest/[0.09] italic lg:text-[26cqw]">{retail.length}</div>

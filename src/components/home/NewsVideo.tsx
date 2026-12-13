@@ -74,7 +74,7 @@ export function NewsVideo({ clip }: { clip: NewsClip }) {
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5 xl:p-6">
         <p className="flex items-center gap-2 text-[0.75rem] font-semibold tracking-[0.18em] text-turmeric uppercase">
-          {clip.source} <span className="text-cream/50">· {clip.duration}</span>
+          {clip.source} <span className="text-cream/75">· {clip.duration}</span>
         </p>
         <h3 className="font-display text-xl leading-snug">{clip.title}</h3>
         <a href={clip.pageUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm text-cream/75 hover:text-turmeric">
