@@ -19,12 +19,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StoreFinderPage() {
   const t = await getT();
   const [stores, retail] = await Promise.all([getStores(), getRetailStores()]);
+  // Busiest city first, as in the city cards above. A city with more than a handful of stores
+  // (Surrey has fourteen) gets a band of its own across the full width, and the rest sit in a
+  // grid under it: one tall column beside nine short ones would leave the page full of holes.
   const byCity = Object.entries(
     retail.reduce<Record<string, typeof retail>>((acc, s) => {
       (acc[s.locality] ||= []).push(s);
       return acc;
     }, {}),
-  ).sort(([a], [b]) => a.localeCompare(b));
+  ).sort(([a, la], [b, lb]) => lb.length - la.length || a.localeCompare(b));
+  const bigCities = byCity.filter(([, list]) => list.length > 6);
+  const smallCities = byCity.filter(([, list]) => list.length <= 6);
   // Store count per city, grouped by province, busiest city first (client request: "the number of
   // stores in each city"). Built from the store list, so a new city (e.g. Langley) appears the
   // moment its first store is added in the Studio.
@@ -37,6 +42,54 @@ export default async function StoreFinderPage() {
       return { province: p, total: list.length, cities };
     })
     .filter((p) => p.total > 0);
+
+  /**
+   * One city in the directory: the city name links to its own page, each store to its page.
+   * `band` is a city with enough stores to run across the full width, its list set in columns.
+   */
+  const cityBlock = (city: string, list: typeof retail, i: number, band: boolean) => {
+    const name = t.places[city as keyof typeof t.places] ?? city;
+    return (
+      <Reveal key={city} delay={Math.min(i, 5) * 0.04} id={citySlug(city)} className={`scroll-mt-28 ${band ? "mt-10 mb-14" : ""}`}>
+        {/* A real heading, so the directory can still be navigated by heading and each city
+            name carries its weight on the page search engines rank for "Fruiticana <city>". */}
+        <h3>
+          <Link
+            href={cityPath(city)}
+            aria-label={t.stores.seeCity(name, list.length)}
+            className="group/city flex items-baseline justify-between gap-3 border-b border-ink/15 pb-2.5 transition-colors duration-300 hover:border-leaf"
+          >
+            <span className={`font-display leading-tight text-ink transition-colors duration-300 group-hover/city:text-leaf ${band ? "text-2xl" : "text-xl"}`}>{name}</span>
+            <span className="text-[0.7rem] font-semibold tracking-[0.18em] text-muted uppercase tabular-nums">{t.flyers.stores(list.length)}</span>
+          </Link>
+        </h3>
+        <ul className={band ? "gap-x-10 sm:columns-2 lg:columns-4" : ""}>
+          {list.map((s) => (
+            <li key={s.slug} className="break-inside-avoid">
+              <Link href={`/storefinder/${s.slug}`} className="group/store block border-b border-ink/[0.07] py-3 transition-colors duration-300 hover:border-leaf/40">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="font-medium text-ink transition-colors duration-300 group-hover/store:text-leaf">{s.name}</span>
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 24 24"
+                    className="size-3.5 shrink-0 translate-y-px text-leaf opacity-0 transition-[opacity,transform] duration-300 group-hover/store:translate-x-0.5 group-hover/store:opacity-100"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                </span>
+                <span className="mt-0.5 block text-sm text-muted">{s.street}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Reveal>
+    );
+  };
 
   return (
     <>
@@ -94,29 +147,15 @@ export default async function StoreFinderPage() {
         <StoreLocator stores={stores} />
       </section>
 
-      {/* Crawlable directory: every store linked by city */}
+      {/* Crawlable directory: every store linked by city, and the anchor each city card points at. */}
       <section className="container-x pb-16 sm:pb-24 lg:pb-32">
-        <h2 className="font-display text-title text-forest">{t.stores.allLocations}</h2>
-        <div className="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {byCity.map(([city, list], i) => (
-            <Reveal key={city} delay={(i % 4) * 0.05} id={citySlug(city)} className="scroll-mt-28">
-              <h3 className="border-b border-ink/10 pb-3 text-[0.75rem] font-semibold tracking-[0.2em] text-muted uppercase">
-                <Link href={cityPath(city)} className="flex items-baseline justify-between hover:text-leaf">
-                  {t.places[city as keyof typeof t.places] ?? city} <span>{t.flyers.stores(list.length)}</span>
-                </Link>
-              </h3>
-              <ul className="mt-4 space-y-3">
-                {list.map((s) => (
-                  <li key={s.slug}>
-                    <Link href={`/storefinder/${s.slug}`} className="group block">
-                      <span className="font-medium text-ink group-hover:text-leaf">{s.name}</span>
-                      <span className="block text-sm text-muted">{s.street}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-ink/15 pb-4">
+          <h2 className="font-display text-title text-forest">{t.stores.allLocations}</h2>
+          <p className="text-[0.75rem] font-semibold tracking-[0.2em] text-muted uppercase tabular-nums">{t.flyers.stores(retail.length)}</p>
+        </div>
+        {bigCities.map(([city, list], i) => cityBlock(city, list, i, true))}
+        <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
+          {smallCities.map(([city, list], i) => cityBlock(city, list, i, false))}
         </div>
       </section>
     </>

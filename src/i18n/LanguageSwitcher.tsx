@@ -3,17 +3,26 @@
 import { usePathname } from "next/navigation";
 import { LANG_COOKIE, localizePath, punjabiLive, stripLocale, SWITCH_KEY, type Locale } from "./config";
 import { useI18n } from "./I18nProvider";
+import { startLangSwitch } from "./transition";
 
 /**
  * href + click handler for "this page in `target`": remembers the choice (cookie), keeps any
- * ?query, and notes how far down the page the reader was. The page change itself is a
- * cross-document view transition (globals.css), and the target page is prerendered on hover
- * (speculation rules in the layout), so switching feels instant and smooth.
+ * ?query, and notes how far down the page the reader was. The Fruiticana ring goes up over
+ * the page change and carries on across it (transition.ts), and the target page is
+ * prerendered on hover (speculation rules in the layout), so the switch is one smooth move
+ * however fast the next page arrives. A modified click (new tab, new window) is left alone.
+ *
+ * `onActivate` runs only when this page really is changing language, so a caller can move a
+ * highlight to the chosen language without it also moving on a cmd-click that opened the
+ * other language in a new tab and left this page where it was.
  */
-export function useLanguageLink(target: Locale) {
+export function useLanguageLink(target: Locale, onActivate?: () => void) {
   const { path } = stripLocale(usePathname() || "/");
   const href = localizePath(path, target);
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // opening the other language in a new tab or window leaves this page as it is
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    onActivate?.();
     document.cookie = `${LANG_COOKIE}=${target}; path=/; max-age=31536000; samesite=lax`;
     const to = href + window.location.search;
     try {
@@ -24,8 +33,9 @@ export function useLanguageLink(target: Locale) {
       const box = sections[i]?.getBoundingClientRect();
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const spot = window.scrollY < 10 ? null : { i, frac: box ? Math.max(0, (80 - box.top) / box.height) : 0, ratio: max > 0 ? window.scrollY / max : 0 };
-      sessionStorage.setItem(SWITCH_KEY, JSON.stringify({ to, spot }));
+      sessionStorage.setItem(SWITCH_KEY, JSON.stringify({ to, spot, lang: target, at: Date.now() }));
     } catch {}
+    startLangSwitch(target);
     if (to !== href) {
       e.preventDefault();
       window.location.assign(to);

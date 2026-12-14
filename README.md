@@ -23,10 +23,14 @@ The site runs with **no configuration**: every page, store, flyer and image from
 | `npm run seed` | Imports all seed content and images into Sanity (idempotent) |
 | `npm run qa -- /path out 1440` | Full-page screenshot + console/network errors for one route |
 | `node scripts/qa-sweep.mjs / /flyers …` | Every route at 1440 + 390px: errors, overflow, h1, meta length, stray dashes |
-| `node scripts/qa-footer.mjs <dir>` | Footer screenshots at 4 breakpoints + WCAG contrast + link check |
+| `node scripts/qa-footer.mjs [dir]` | Footer screenshots at 4 breakpoints + WCAG contrast + link check (writes to `qa-output/`) |
 | `node scripts/qa-sections.mjs <route> [dir]` | Per-section audit at 5 viewports: section fits one screen, no text overlap, no clipping/ellipsis/clipped placeholders, no image over text, no oversized images, no overflow. Writes section screenshots |
 | `node scripts/qa-pages.mjs <dir> <width> <routes…>` | Full-page captures + grid-edge alignment audit |
 | `node scripts/qa-lcp.mjs <routes…>` | Real first-load LCP element per route (desktop + mobile) |
+| `node scripts/qa-vitals.mjs` | Core Web Vitals (LCP, CLS, TBT) and bytes downloaded per page, desktop and a 4x-throttled phone, against the "good" thresholds |
+| `node scripts/qa-flows.mjs` | The shopper journeys end to end: contact form validation, store locator filters and postal codes, language switch both ways, flyer reader |
+| `node scripts/qa-a11y.mjs` | Reduced motion is honoured, the mobile menu keeps focus off the page behind it, the flyer reader traps focus and releases the scroll |
+| `node scripts/qa-storage.mjs` | Every page still works where `localStorage` / `sessionStorage` throw (cookies blocked, in-app browsers, Safari private) |
 
 QA scripts use Playwright (`npx playwright install chromium` once).
 

@@ -3,12 +3,20 @@ import type { PortableTextBlock } from "@portabletext/types";
 import Image from "next/image";
 import Link from "@/i18n/Link";
 
+/**
+ * A link address this component is willing to render. Rich text comes from the CMS, so a
+ * mistyped or pasted "javascript:" address would otherwise become a script that runs on
+ * click; anything that is not a plain page, site or contact link is dropped to "#".
+ */
+const safeHref = (href: string) =>
+  /^(https?:|mailto:|tel:)/i.test(href) || (href.startsWith("/") && !href.startsWith("//")) || href.startsWith("#") ? href : "#";
+
 const components: PortableTextComponents = {
   marks: {
     link: ({ value, children }) => {
-      const href: string = value?.href ?? "#";
+      const href = safeHref(String(value?.href ?? "#").trim());
       if (href.startsWith("/")) return <Link href={href}>{children}</Link>;
-      const external = /^https?:/.test(href);
+      const external = /^https?:/i.test(href);
       return (
         <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
           {children}

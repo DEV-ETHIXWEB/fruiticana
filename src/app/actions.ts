@@ -68,13 +68,14 @@ async function deliver(kind: "contact" | "newsletter" | "application", subject: 
       fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(15_000),
         body: JSON.stringify({
           from: process.env.CONTACT_FROM_EMAIL || "Fruiticana Website <web@fruiticana.com>",
           to: to.split(","),
           reply_to: fields.email,
           subject,
           text,
-          ...(attachment && { attachments: [{ filename: attachment.filename, content: attachment.content.toString("base64") }] }),
+          ...(attachment && { attachments: [{ filename: attachment.filename, content: attachment.content.toString("base64"), content_type: attachment.type }] }),
         }),
       }).then((r) => {
         if (!r.ok) throw new Error(`Resend ${r.status}`);
@@ -104,15 +105,31 @@ async function deliver(kind: "contact" | "newsletter" | "application", subject: 
 }
 
 /* Lightweight bot defence: honeypot + minimum fill time + per-IP throttle. */
+const WINDOW_MS = 10 * 60_000;
+/** Addresses kept at once. A long-lived server instance would otherwise hold one entry per
+ *  address it has ever seen, which over days is a slow leak. */
+const MAX_TRACKED = 5000;
 const recent = new Map<string, number[]>();
+
+/** Drop addresses whose last attempt is older than the window, so the map stays bounded. */
+function sweep(now: number) {
+  for (const [ip, hits] of recent) if (now - hits[hits.length - 1] >= WINDOW_MS) recent.delete(ip);
+  // Still oversized (an attack from many addresses): drop the oldest entries, which are
+  // first in insertion order. Throttling is best-effort; memory is not.
+  if (recent.size > MAX_TRACKED) for (const ip of [...recent.keys()].slice(0, recent.size - MAX_TRACKED)) recent.delete(ip);
+}
+
 async function isSpam(form: FormData) {
   if (String(form.get("company_website") ?? "").length > 0) return true;
   const started = Number(form.get("_t"));
   if (started && Date.now() - started < 1500) return true;
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const now = Date.now();
-  const hits = (recent.get(ip) ?? []).filter((t) => now - t < 10 * 60_000);
+  sweep(now);
+  const hits = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
   hits.push(now);
+  // re-inserted, so insertion order stays "least recently seen first"
+  recent.delete(ip);
   recent.set(ip, hits);
   return hits.length > 6;
 }

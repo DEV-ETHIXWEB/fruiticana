@@ -46,7 +46,14 @@ export function pageMetadata({
         ? {}
         : { images: [image ? { url: image } : { url: localizePath("/opengraph-image", lang), width: 1200, height: 630, alt: "Fruiticana" }] }),
     },
-    twitter: { card: "summary_large_image", title, description },
+    // X reads og:image when twitter:image is absent, but naming it keeps the card right in
+    // the other readers (Slack, WhatsApp, LinkedIn) that look at the twitter: tags first.
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(image === false ? {} : { images: [image ?? localizePath("/opengraph-image", lang)] }),
+    },
   };
 }
 

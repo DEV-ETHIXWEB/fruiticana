@@ -365,6 +365,208 @@ html:lang(pa) [class*="text-[0.78rem]"]:not(:lang(en)) { font-size: 0.84rem; }
   @view-transition { navigation: none; }
 }
 
+/* ---------------- Language switch: the loading ring ----------------
+   Raised by transition.ts while the page changes language, through data-lang-switch on
+   <html>: "out" on the leaving page, "in" on the arriving one, "done" while it clears.
+   Every animation is driven from --lang-el, the time that had already passed when the new
+   page took over (a negative delay), so the ring carries on at exactly the phase it had
+   reached rather than restarting: one continuous turn across two documents. Only
+   transforms, opacity and the dash pattern animate, so it stays smooth on a phone.
+   Markup: LanguageLoader.tsx. */
+.lang-loader {
+  --lang-ring: clamp(11.5rem, 50vmin, 18rem);
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden; /* keeps the veil's painted area down to the viewport */
+  contain: layout paint;
+  visibility: hidden;
+  pointer-events: none;
+}
+html[data-lang-switch] .lang-loader {
+  visibility: visible;
+  pointer-events: auto; /* the page underneath is on its way out: swallow stray taps */
+  touch-action: none;
+}
+
+/* The veil: one circle, bigger than the screen's diagonal, grown from the middle. A scaled
+   transform rather than a clip or a mask, so it is handed to the compositor. */
+.lang-loader-veil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #0a5f2e 0%, #004a22 46%, #002c14 100%);
+  transform: scale(0);
+}
+html[data-lang-switch] .lang-loader-veil {
+  will-change: transform;
+  animation: fr-veil-in 0.62s var(--ease-out-expo) both;
+  animation-delay: var(--lang-el, 0ms);
+}
+html[data-lang-switch="done"] .lang-loader-veil {
+  animation: fr-veil-out 0.6s var(--ease-in-out-quart) both;
+}
+@keyframes fr-veil-in {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+@keyframes fr-veil-out {
+  from { transform: scale(1); opacity: 1; }
+  70% { opacity: 1; }
+  to { transform: scale(0); opacity: 0; }
+}
+
+/* Ring and label, as one piece */
+.lang-loader-core {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.1rem, 3vmin, 1.75rem);
+  opacity: 0;
+}
+html[data-lang-switch] .lang-loader-core {
+  animation: fr-core-in 0.7s var(--ease-out-expo) both;
+  animation-delay: calc(var(--lang-el, 0ms) + 0.13s);
+}
+html[data-lang-switch="done"] .lang-loader-core {
+  animation: fr-core-out 0.4s var(--ease-in-out-quart) both;
+}
+@keyframes fr-core-in {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes fr-core-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.74); }
+}
+
+.lang-loader-ring {
+  position: relative;
+  width: var(--lang-ring);
+  aspect-ratio: 1;
+}
+.lang-loader-ring > svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+
+/* warm light behind the apple */
+.lang-loader-glow {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(246 210 28 / 0.3) 0%, rgb(246 210 28 / 0.09) 45%, transparent 70%);
+  opacity: 0.9;
+}
+html[data-lang-switch] .lang-loader-glow {
+  animation: fr-glow 2.8s var(--ease-in-out-quart) infinite alternate;
+  animation-delay: var(--lang-el, 0ms);
+}
+@keyframes fr-glow {
+  from { opacity: 0.55; scale: 0.94; }
+  to { opacity: 1; scale: 1.06; }
+}
+
+/* the wordmark around the circle */
+.lang-loader-type {
+  fill: var(--color-cream);
+  font-size: 11.2px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+html[data-lang-switch] .lang-loader-type {
+  animation: fr-turn 15s linear infinite;
+  animation-delay: var(--lang-el, 0ms);
+}
+
+/* the sweep */
+.lang-loader-arc {
+  color: var(--color-turmeric);
+  stroke-dasharray: 26 452;
+}
+html[data-lang-switch] .lang-loader-arc {
+  animation: fr-turn 1.7s linear infinite;
+  animation-delay: var(--lang-el, 0ms);
+}
+html[data-lang-switch] .lang-loader-arc > circle:first-child {
+  animation: fr-arc 2.2s var(--ease-in-out-quart) infinite;
+  animation-delay: var(--lang-el, 0ms);
+}
+@keyframes fr-turn {
+  to { transform: rotate(360deg); }
+}
+/* the arc at radius 76 is 477.5 long: it stretches, sweeps and gathers back in */
+@keyframes fr-arc {
+  0% { stroke-dasharray: 26 452; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 200 278; stroke-dashoffset: -48; }
+  100% { stroke-dasharray: 26 452; stroke-dashoffset: -478; }
+}
+
+/* the apple mark: breathing, with a slow turn towards the light */
+.lang-loader-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40%;
+  translate: -50% -50%;
+  perspective: 620px;
+}
+.lang-loader-mark img {
+  display: block;
+  height: auto;
+  width: 100%;
+  filter: drop-shadow(0 10px 20px rgb(0 0 0 / 0.4));
+}
+html[data-lang-switch] .lang-loader-mark {
+  animation: fr-mark-breathe 2.6s var(--ease-in-out-quart) infinite alternate;
+  animation-delay: var(--lang-el, 0ms);
+}
+html[data-lang-switch] .lang-loader-mark img {
+  animation: fr-mark-turn 3.4s var(--ease-in-out-quart) infinite alternate;
+  animation-delay: var(--lang-el, 0ms);
+}
+@keyframes fr-mark-breathe {
+  from { scale: 0.95; }
+  to { scale: 1.05; }
+}
+@keyframes fr-mark-turn {
+  from { transform: rotateY(-17deg); }
+  to { transform: rotateY(17deg); }
+}
+
+/* the language being opened, written in its own script */
+.lang-loader-name {
+  color: var(--color-cream);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1rem + 1.8vw, 2.25rem);
+  line-height: 1.1;
+  text-align: center;
+}
+.lang-loader-name [data-to] { display: none; }
+html[data-lang-to="en"] .lang-loader-name [data-to="en"],
+html[data-lang-to="pa"] .lang-loader-name [data-to="pa"],
+html:not([data-lang-to]):lang(en) .lang-loader-name [data-to="pa"],
+html:not([data-lang-to]):lang(pa) .lang-loader-name [data-to="en"] {
+  display: block;
+}
+
+@media print {
+  .lang-loader { display: none; }
+}
+/* A reader who asked for less motion gets the plain page change (the view transition above
+   is off for them too), never a veil they have to wait behind. */
+@media (prefers-reduced-motion: reduce) {
+  .lang-loader { display: none; }
+}
+
 /* Festival feature (FestivalFeature.tsx): CSS-only motion, frozen by the reduced-motion rule above */
 .festival-gold {
   background: linear-gradient(100deg, #ffe08a 0%, #f6a61c 45%, #ffd36b 70%, #f39a1e 100%);

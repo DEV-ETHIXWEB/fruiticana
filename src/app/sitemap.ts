@@ -29,7 +29,7 @@ type Entry = MetadataRoute.Sitemap[number];
  * true date instead of "changed at every deploy". The weekly flyer and the homepage (which
  * shows it) use the build date, since they change every week.
  */
-const CONTENT_UPDATED = new Date("2026-11-04");
+const CONTENT_UPDATED = new Date("2026-12-14");
 const weekly = new Set(["/", "/flyers"]);
 
 /**

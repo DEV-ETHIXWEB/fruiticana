@@ -11,7 +11,7 @@ const options: { lang: Locale; label: string; name: string; hrefLang: string }[]
 ];
 
 function Option({ option, current, onPick }: { option: (typeof options)[number]; current: boolean; onPick: () => void }) {
-  const { href, onClick } = useLanguageLink(option.lang);
+  const { href, onClick } = useLanguageLink(option.lang, onPick);
   const base = "relative z-10 grid h-11 w-full place-items-center rounded-xl px-1 text-center font-semibold leading-tight transition-colors duration-300";
   const size = option.lang === "pa" ? "text-[0.8rem]" : "text-[0.82rem] tracking-[0.06em]";
   if (current)
@@ -26,10 +26,7 @@ function Option({ option, current, onPick }: { option: (typeof options)[number];
       hrefLang={option.hrefLang}
       lang={option.lang}
       aria-label={option.name}
-      onClick={(e) => {
-        onPick();
-        onClick(e);
-      }}
+      onClick={onClick}
       className={`${base} ${size} text-cream hover:bg-cream/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turmeric`}
     >
       {option.label}
@@ -73,7 +70,7 @@ export function LanguageRail() {
   if (!punjabiLive) return null;
   const index = options.findIndex((o) => o.lang === picked);
   return (
-    <nav aria-label={t.language.rail} data-qa-i18n-skip className="fixed top-1/2 right-0 z-30 -translate-y-1/2 print:hidden">
+    <nav aria-label={t.language.rail} data-qa-i18n-skip data-lang-rail className="fixed top-1/2 right-0 z-30 -translate-y-1/2 print:hidden">
       <div className="min-[1400px]:hidden">
         <SlimTab target={options.find((o) => o.lang !== lang)!} />
       </div>

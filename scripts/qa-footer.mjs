@@ -1,7 +1,11 @@
 // Footer QA: screenshots at breakpoints, horizontal overflow, WCAG contrast, link health.
 import { chromium } from "playwright";
+import fs from "node:fs";
 const base = process.env.QA_BASE || "http://localhost:4317";
-const out = process.argv[2] || ".";
+// Default to qa-output (gitignored): writing screenshots into the project root left
+// footer-*.png sitting next to the source as untracked files after every run.
+const out = process.argv[2] || "qa-output";
+fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 for (const width of [1440, 1280, 768, 390]) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });

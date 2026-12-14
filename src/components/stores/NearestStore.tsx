@@ -16,14 +16,8 @@ type State = { kind: "idle" } | { kind: "locating" } | { kind: "found"; store: S
 export function NearestStore({ stores, tone = "dark" }: { stores: Store[]; tone?: "dark" | "light" }) {
   const { t } = useI18n();
   const [state, setState] = useState<State>({ kind: "idle" });
-  const [, force] = useState(0);
-
-  // Re-evaluate open/closed each minute while showing a result.
-  useEffect(() => {
-    if (state.kind !== "found") return;
-    const t = setInterval(() => force((n) => n + 1), 60_000);
-    return () => clearInterval(t);
-  }, [state.kind]);
+  // Open/closed keeps itself up to date: OpenBadge below runs its own minute timer, so this
+  // component does not need one (it used to re-render the whole card every minute for nothing).
 
   const locate = () => {
     if (!("geolocation" in navigator)) return setState({ kind: "error", message: t.stores.geoUnavailable });

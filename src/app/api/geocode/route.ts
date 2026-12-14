@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { POSTAL_RE } from "@/lib/geo";
+import { POSTAL_FULL_RE } from "@/lib/geo";
 
 /**
  * Postal code → coordinates for "stores near V3W 4H7".
@@ -8,7 +8,7 @@ import { POSTAL_RE } from "@/lib/geo";
  */
 export async function GET(req: NextRequest) {
   const raw = (req.nextUrl.searchParams.get("postal") ?? "").trim().toUpperCase();
-  if (!POSTAL_RE.test(raw)) return NextResponse.json({ error: "invalid_postal_code" }, { status: 400 });
+  if (!POSTAL_FULL_RE.test(raw)) return NextResponse.json({ error: "invalid_postal_code" }, { status: 400 });
   const postal = raw.replace(/^(\w{3})\s?(\w{3})$/, "$1 $2");
 
   const url = new URL("https://nominatim.openstreetmap.org/search");
@@ -17,6 +17,9 @@ export async function GET(req: NextRequest) {
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "fruiticana.com store locator (info@fruiticana.com)", "Accept-Language": "en-CA" },
+      // Nominatim is a free service run on donated capacity: if it stalls, give up rather
+      // than hold this function (and the shopper's spinner) open until the platform kills it.
+      signal: AbortSignal.timeout(8_000),
       next: { revalidate: 86_400 },
     });
     if (!res.ok) throw new Error(`nominatim ${res.status}`);

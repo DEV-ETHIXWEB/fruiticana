@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { Flyer, FlyerRegion } from "@/lib/content/types";
+import { readStored, writeStored } from "@/lib/storage";
 
 const STORAGE_KEY = "fruiticana:flyer-region";
 
@@ -22,10 +23,11 @@ export function FlyerViewer({ flyers }: { flyers: Flyer[] }) {
   const pathname = usePathname();
   const valid = (r: string | null): r is FlyerRegion => Boolean(r) && flyers.some((f) => f.region === r);
   const fromUrl = params.get("region");
-  // Last region the shopper picked, read without a hydration mismatch.
+  // Last region the shopper picked, read without a hydration mismatch (and without
+  // assuming storage is available: see lib/storage).
   const saved = useSyncExternalStore(
     () => () => {},
-    () => localStorage.getItem(STORAGE_KEY),
+    () => readStored(STORAGE_KEY),
     () => null,
   );
   const [picked, setPicked] = useState<FlyerRegion | null>(null);
@@ -34,7 +36,7 @@ export function FlyerViewer({ flyers }: { flyers: Flyer[] }) {
 
   const choose = (r: FlyerRegion) => {
     setPicked(r);
-    localStorage.setItem(STORAGE_KEY, r);
+    writeStored(STORAGE_KEY, r);
     router.replace(`${pathname}?region=${r}`, { scroll: false });
   };
 
@@ -265,8 +267,10 @@ function FlyerReader({ flyer, validity, onClose }: { flyer: Flyer; validity: str
       else if (e.key === "-" || e.key === "_") zoomTo(zoom / 1.25);
       else if (e.key === "0") zoomTo(1);
       else if (e.key === "Tab") {
-        // keep focus inside the dialog
-        const items = dialogRef.current?.querySelectorAll<HTMLElement>("button, a[href], [tabindex='0']");
+        // Keep focus inside the dialog. A disabled control can never hold focus, so it must
+        // not count as the first or last stop: "Zoom out" is disabled whenever the whole page
+        // already fits, and counting it let shift+Tab walk straight out of the reader.
+        const items = dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], [tabindex='0']");
         if (!items?.length) return;
         const first = items[0];
         const last = items[items.length - 1];

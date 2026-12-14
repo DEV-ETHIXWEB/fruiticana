@@ -66,17 +66,25 @@ export function HeroVideo({ desktopPoster, mobilePoster, alt }: { desktopPoster:
       document.addEventListener("visibilitychange", onVis);
     };
     // wait for the page's own resources, then an idle moment, before fetching the film
-    let idle = 0;
+    let cancelPending = () => {};
     const schedule = () => {
       const w = window as Window & typeof globalThis;
-      idle = typeof w.requestIdleCallback === "function" ? w.requestIdleCallback(start, { timeout: 1500 }) : w.setTimeout(start, 300);
+      // Idle handles and timeout handles are numbered separately, so each has to be
+      // cancelled by its own function: clearTimeout on an idle handle would be a no-op here
+      // and could cancel an unrelated timeout that happens to share the number.
+      if (typeof w.requestIdleCallback === "function") {
+        const id = w.requestIdleCallback(start, { timeout: 1500 });
+        cancelPending = () => w.cancelIdleCallback?.(id);
+      } else {
+        const id = w.setTimeout(start, 300);
+        cancelPending = () => w.clearTimeout(id);
+      }
     };
     if (document.readyState === "complete") schedule();
     else window.addEventListener("load", schedule, { once: true });
     return () => {
       window.removeEventListener("load", schedule);
-      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
-      window.clearTimeout(idle);
+      cancelPending();
       io?.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };

@@ -127,8 +127,22 @@ export const store = defineType({
     defineField({ name: "postalCode", type: "string" }),
     defineField({ name: "phone", type: "string", validation: (r) => r.required() }),
     defineField({ name: "location", type: "geopoint", validation: (r) => r.required() }),
-    defineField({ name: "opens", title: "Opens (24h, HH:MM)", type: "string", initialValue: "09:00", validation: (r) => r.regex(/^\d{2}:\d{2}$/) }),
-    defineField({ name: "closes", title: "Closes (24h, HH:MM)", type: "string", initialValue: "21:00", validation: (r) => r.regex(/^\d{2}:\d{2}$/) }),
+    // A real 24-hour clock: the old \d{2}:\d{2} accepted "25:70", which the opening-hours
+    // badge and the schema.org hours would then print as nonsense.
+    defineField({ name: "opens", title: "Opens (24h, HH:MM)", type: "string", initialValue: "09:00", validation: (r) => r.regex(/^([01]\d|2[0-3]):[0-5]\d$/, { name: "24-hour time, e.g. 09:00" }) }),
+    defineField({
+      name: "closes",
+      title: "Closes (24h, HH:MM)",
+      type: "string",
+      initialValue: "21:00",
+      validation: (r) =>
+        r.regex(/^([01]\d|2[0-3]):[0-5]\d$/, { name: "24-hour time, e.g. 21:00" }).custom((value, ctx) => {
+          const opens = (ctx.document as { opens?: string } | undefined)?.opens;
+          // Overnight hours are not supported by the open/closed badge, which compares times
+          // within one day; flag them here rather than let a store read as closed all day.
+          return !value || !opens || value > opens ? true : "Closing time must be after opening time";
+        }),
+    }),
     defineField({ name: "flyerRegion", type: "string", options: { list: regionOptions }, validation: (r) => r.required() }),
     defineField({ name: "isHeadOffice", type: "boolean", initialValue: false }),
   ],

@@ -9,7 +9,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { foldAttribution, loadMapLibre, MAP_STYLE } from "@/lib/map/load";
 import { Icon } from "@/components/ui/Icon";
 import type { Store } from "@/lib/content/types";
-import { distanceKm, formatKm, POSTAL_RE } from "@/lib/geo";
+import { distanceKm, formatKm, POSTAL_FULL_RE } from "@/lib/geo";
 import { formatHours } from "@/lib/hours";
 import { OpenBadge } from "./NearestStore";
 
@@ -45,8 +45,10 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    // A postal code typed into the box drives distance sorting instead of text matching.
-    const textFilter = q && !POSTAL_RE.test(q) ? q : "";
+    // A full postal code drives distance sorting instead of text matching. A bare area code
+    // ("V3W") cannot be placed on the map, so it stays a text search and matches the stores
+    // whose own postal codes start with it.
+    const textFilter = q && !POSTAL_FULL_RE.test(q) ? q : "";
     const list = stores.filter(
       (s) =>
         (city === "All" || s.city === city) &&
@@ -120,12 +122,18 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
       mk.getElement().style.display = visible.has(slug) ? "" : "none";
     });
     if (!results.length || selected) return;
+    let gone = false;
     loadMapLibre().then((ml) => {
+      // the map can be torn down (filter change, unmount) before this resolves
+      if (gone || map.current !== m) return;
       const b = new ml.LngLatBounds();
       results.slice(0, origin ? 5 : results.length).forEach(({ s }) => b.extend([s.lng, s.lat]));
       if (origin) b.extend([origin.lng, origin.lat]);
       m.fitBounds(b, { padding: 70, maxZoom: 13, duration: 900 });
     });
+    return () => {
+      gone = true;
+    };
   }, [results, origin, selected, mapReady]);
 
   // Selection: fly to pin, highlight it, scroll its card into view.
@@ -143,16 +151,21 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
     return () => clearTimeout(t);
   }, [view]);
 
-  // "You are here" marker
+  // "You are here" marker. MapLibre arrives a tick later, so the cleanup can run before the
+  // marker exists: `gone` makes that tick drop it instead of leaving a pin from the previous
+  // search behind (tap "Near me", then search a postal code, and both would show).
   useEffect(() => {
     if (!origin || !map.current) return;
+    let gone = false;
     let mk: Marker | undefined;
     loadMapLibre().then((ml) => {
+      if (gone || !map.current) return;
       const el = document.createElement("div");
       el.className = "fr-me";
-      mk = new ml.Marker({ element: el }).setLngLat([origin.lng, origin.lat]).addTo(map.current!);
+      mk = new ml.Marker({ element: el }).setLngLat([origin.lng, origin.lat]).addTo(map.current);
     });
     return () => {
+      gone = true;
       mk?.remove();
     };
   }, [origin, mapReady]);
@@ -180,7 +193,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
-    if (!POSTAL_RE.test(q)) return;
+    if (!POSTAL_FULL_RE.test(q)) return;
     setBusy(true);
     setNotice(null);
     try {
@@ -232,7 +245,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
             )}
           </div>
           <div className="flex gap-2">
-            {POSTAL_RE.test(query.trim()) && (
+            {POSTAL_FULL_RE.test(query.trim()) && (
               <button type="submit" disabled={busy} className="btn-3d btn-chili rounded-full bg-chili px-5 py-3 text-sm font-semibold text-white hover:bg-chili-deep">
                 {t.stores.findNearby}
               </button>
@@ -279,7 +292,10 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
       </div>
 
       <div className="grid lg:h-[clamp(26rem,calc(100svh-24rem),44rem)] lg:grid-cols-[26rem_1fr]">
-        <ul className={`overflow-y-auto overscroll-contain lg:block ${view === "list" ? "block max-h-[70vh] lg:max-h-none" : "hidden"}`} data-lenis-prevent aria-label={t.stores.storeCount(results.length)}>
+        {/* relative: the rows carry sr-only labels, which are position:absolute. Without a
+            positioned ancestor here their containing block is the page, so they escape this
+            list's scrolling box and stretch the document far below the footer. */}
+        <ul className={`relative overflow-y-auto overscroll-contain lg:block ${view === "list" ? "block max-h-[70vh] lg:max-h-none" : "hidden"}`} data-lenis-prevent aria-label={t.stores.storeCount(results.length)}>
           {results.length === 0 && <li className="p-8 text-center text-ink-soft">{t.stores.noResults(query)}</li>}
           {results.map(({ s, km }) => (
             <li

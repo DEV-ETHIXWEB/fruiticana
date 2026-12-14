@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react";
+import { AnimatePresence, m, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import Link from "@/i18n/Link";
 import { stripLocale } from "@/i18n/config";
 import { LanguageSwitcher } from "@/i18n/LanguageSwitcher";
@@ -23,6 +23,13 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /*
+   * MotionConfig's reducedMotion="user" only holds transforms and size still; the menu opens
+   * with a clip-path wipe, which it does not cover. A reader who asked for less motion gets
+   * the menu simply appearing instead of a circle sweeping across the screen.
+   */
+  const still = useReducedMotion();
+  const wipe = (r: string) => (still ? "circle(150% at calc(100% - 3rem) 2.75rem)" : `circle(${r} at calc(100% - 3rem) 2.75rem)`);
 
   // The header always stays on screen (Locations / Specials are one tap away); once the page
   // scrolls it condenses into a slimmer bar instead of hiding. It is always the flyer's yellow
@@ -38,10 +45,48 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
   }
 
   useEffect(() => {
-    document.documentElement.style.overflow = mobile ? "hidden" : "";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && (setMobile(false), setOpen(null));
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  /*
+   * The open menu covers the page. Lock the page behind it, and mark that page `inert`:
+   * without it a reader tabbing through the menu carries straight on into the hero, the
+   * banner arrows and the footer, none of which they can see. `inert` takes those out of
+   * the tab order and out of the accessibility tree at once, and lifts cleanly on close.
+   * Written here rather than on each element because they are server-rendered siblings.
+   */
+  useEffect(() => {
+    document.documentElement.style.overflow = mobile ? "hidden" : "";
+    const behind = document.querySelectorAll<HTMLElement>("main, footer, nav[data-lang-rail], a[data-skip-link]");
+    behind.forEach((el) => (el.inert = mobile));
+    return () => {
+      document.documentElement.style.overflow = "";
+      behind.forEach((el) => (el.inert = false));
+    };
+  }, [mobile]);
+
+  /*
+   * Opening the menu moves focus into it; closing it hands focus back to the button that
+   * opened it, but only if the menu had in fact been open: on a fresh page load this effect
+   * also runs with the menu closed, and focusing the button there would take the first tab
+   * stop away from "Skip to content".
+   */
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (mobile) {
+      menuRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    } else if (wasOpen.current) {
+      // The menu is still on screen while it animates out, so focus may still be on one of
+      // its links: move it before that link disappears. Focus that has already gone
+      // somewhere else (the reader followed a link, or closed with the button) is left alone.
+      const inside = menuRef.current?.contains(document.activeElement) || document.activeElement === document.body;
+      if (inside) toggleRef.current?.focus();
+    }
+    wasOpen.current = mobile;
   }, [mobile]);
 
   const isActive = (href: string, children?: readonly { href: string }[]) =>
@@ -58,7 +103,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-forest focus:px-5 focus:py-3 focus:text-cream">
+      <a href="#main" data-skip-link className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-forest focus:px-5 focus:py-3 focus:text-cream">
         {t.common.skipToContent}
       </a>
 
@@ -167,6 +212,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
                 <Icon name="flyer" className="size-4 xl:max-2xl:hidden" strokeWidth={2} /> {t.common.specials}
               </Link>
               <button
+                ref={toggleRef}
                 type="button"
                 className={`relative grid size-11 place-items-center rounded-full bg-forest text-cream transition-colors xl:hidden`}
                 aria-label={mobile ? t.header.closeMenu : t.header.openMenu}
@@ -184,12 +230,19 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
       <AnimatePresence>
         {mobile && (
           <m.div
+            ref={menuRef}
             id="mobile-menu"
+            role="dialog"
+            /* Deliberately not aria-modal: the header stays visible and usable above the
+               menu, and the button that closes it lives there. Claiming modality would hide
+               that button from a screen reader. The page behind is made `inert` instead,
+               which is what actually needs to go away. */
+            aria-label={t.header.mobileNav}
             className="grain fixed inset-0 z-40 flex flex-col overflow-y-auto bg-forest pt-24 text-cream xl:hidden"
-            initial={{ clipPath: "circle(0% at calc(100% - 3rem) 2.75rem)" }}
-            animate={{ clipPath: "circle(150% at calc(100% - 3rem) 2.75rem)" }}
-            exit={{ clipPath: "circle(0% at calc(100% - 3rem) 2.75rem)", transition: { duration: 0.5, ease: [0.76, 0, 0.24, 1] } }}
-            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+            initial={{ clipPath: wipe("0%"), opacity: still ? 0 : 1 }}
+            animate={{ clipPath: wipe("150%"), opacity: 1 }}
+            exit={{ clipPath: wipe("0%"), opacity: still ? 0 : 1, transition: { duration: still ? 0.15 : 0.5, ease: [0.76, 0, 0.24, 1] } }}
+            transition={{ duration: still ? 0.15 : 0.8, ease: [0.76, 0, 0.24, 1] }}
           >
             <nav aria-label={t.header.mobileNav} className="container-x relative z-10 flex-1 pb-10">
               <ul className="divide-y divide-cream/10 border-y border-cream/10">

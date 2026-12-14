@@ -12,6 +12,12 @@ import { Icon3D } from "@/components/ui/Icon3D";
 
 const topics = ["General", "Store feedback", "Product request", "Party & bulk orders", "Careers", "Media & partnerships"] as const;
 
+/**
+ * Today where the stores are. `new Date().toISOString()` is UTC, so from 4pm Pacific onwards
+ * it already reads as tomorrow and the date picker refused the current day.
+ */
+const todayInBC = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Vancouver", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
 function Field({ label, name, error, required, children }: { label: string; name: string; error?: string; required?: boolean; children: React.ReactNode }) {
   const { t } = useI18n();
   return (
@@ -100,7 +106,7 @@ export function ContactForm({ stores }: { stores: string[] }) {
           <p className="text-sm text-ink-soft">{t.forms.partyHint}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t.forms.eventDate} name="eventDate" error={e.eventDate}>
-              <input id="eventDate" name="eventDate" type="date" min={new Date().toISOString().slice(0, 10)} aria-invalid={Boolean(e.eventDate)} className={input} />
+              <input id="eventDate" name="eventDate" type="date" min={todayInBC()} aria-invalid={Boolean(e.eventDate)} className={input} />
             </Field>
             <Field label={t.forms.guests} name="guests" error={e.guests}>
               <input id="guests" name="guests" type="number" inputMode="numeric" min={1} max={99999} aria-invalid={Boolean(e.guests)} aria-describedby={e.guests ? "guests-error" : undefined} className={input} />
