@@ -14,6 +14,7 @@ export function ContentPage({
   parent,
   facts = [],
   aside,
+  lead,
   after,
 }: {
   page: Page;
@@ -21,6 +22,8 @@ export function ContentPage({
   parent?: { name: string; path: string };
   facts?: Fact[];
   aside?: React.ReactNode;
+  /** Shown under the body copy, so a short page body does not leave the column empty. */
+  lead?: React.ReactNode;
   after?: React.ReactNode;
 }) {
   const crumbs = [...(parent ? [parent] : []), { name: page.title, path }];
@@ -30,6 +33,7 @@ export function ContentPage({
       <section className="container-x grid gap-14 pt-16 pb-14 sm:pb-20 lg:grid-cols-[1fr_22rem] lg:gap-24 lg:pt-24 lg:pb-24">
         <Reveal>
           <RichText value={page.body} className="dropcap max-w-[44rem]" />
+          {lead}
         </Reveal>
         <aside className="space-y-4 lg:pt-2">
           {facts.map((f, i) => (

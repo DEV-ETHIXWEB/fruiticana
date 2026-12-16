@@ -1,7 +1,7 @@
 import Link from "@/i18n/Link";
 import { telHref } from "@/lib/site";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
-import { Icon, socialIcon } from "@/components/ui/Icon";
+import { BrandIcon, Icon, socialBrand } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import type { SiteSettings, Store } from "@/lib/content/types";
 import { cityPath } from "@/lib/cities";
@@ -56,7 +56,7 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
             {t.footer.tagline(settings.founded)}
           </p>
           </div>
-          <ul className="mt-5 flex shrink-0 gap-2 md:mt-0 xl:mt-5" aria-label={t.footer.socialList}>
+          <ul className="mt-6 flex shrink-0 gap-3 md:mt-0 xl:mt-6" aria-label={t.footer.socialList}>
             {settings.socials.map((s) => (
               <li key={s.href}>
                 <a
@@ -64,9 +64,9 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t.footer.social(s.label)}
-                  className="grid size-10 place-items-center rounded-full text-forest ring-1 ring-ink/25 transition-[background-color,color,box-shadow] hover:bg-forest hover:text-white hover:ring-forest"
+                  className="group/social grid size-12 place-items-center rounded-full bg-forest text-cream shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_10px_20px_-10px_rgb(0_58_26/0.7)] transition-[transform,background-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_16px_26px_-12px_rgb(0_58_26/0.8)] focus-visible:-translate-y-0.5"
                 >
-                  <Icon name={socialIcon(s.label)} className="size-4" />
+                  <BrandIcon name={socialBrand(s.label)} className="size-[1.4rem] transition-transform duration-300 ease-out group-hover/social:scale-110" />
                 </a>
               </li>
             ))}

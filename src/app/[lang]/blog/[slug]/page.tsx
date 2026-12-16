@@ -8,7 +8,7 @@ import { PostCard } from "@/components/page/PostCard";
 import { formatDate } from "@/i18n/format";
 import { getLocale, getT } from "@/i18n/server";
 import { RichText } from "@/components/page/RichText";
-import { Icon } from "@/components/ui/Icon";
+import { BrandIcon } from "@/components/ui/Icon";
 import { ProductShot } from "@/components/ui/ProductShot";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { getPost, getPosts } from "@/lib/content";
@@ -68,7 +68,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/blog/[slug
             rel="noopener noreferrer"
             aria-label={t.pages.shareX}
           >
-            <Icon name="x" className="size-4" />
+            <BrandIcon name="x" className="size-[1.1rem]" />
           </a>
           <a
             className="grid size-11 place-items-center rounded-full ring-1 ring-ink/15 transition hover:bg-forest hover:text-cream"
@@ -77,7 +77,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/blog/[slug
             rel="noopener noreferrer"
             aria-label={t.pages.shareFacebook}
           >
-            <Icon name="facebook" className="size-4" />
+            <BrandIcon name="facebook" className="size-[1.15rem]" />
           </a>
         </aside>
       </div>
