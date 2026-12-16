@@ -487,6 +487,42 @@ html:not([data-lang-to]):lang(pa) .lang-loader-name [data-to="pa"] {
   .lang-loader { display: none; }
 }
 
+/* ---------------- Depth card (DepthCard.tsx) ----------------
+   A card that leans a few degrees towards the cursor while its content floats above the
+   surface. --rx / --ry / --mx / --my are written by the component; with no mouse they stay
+   at rest, so touch screens get a plain card. Transform and opacity only. */
+.depth-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo), background-color 0.3s;
+  will-change: transform;
+}
+.depth-card[data-tilt] { transition: transform 0.15s linear, box-shadow 0.5s var(--ease-out-expo), background-color 0.3s; }
+/* the light that follows the pointer */
+.depth-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / 0.75), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo);
+  pointer-events: none;
+}
+.depth-card[data-tilt]::after { opacity: 0.55; }
+/* content raised off the surface: the lean reads as depth, not as a flat card turning */
+.depth-card .depth-lift { transform: translateZ(18px); }
+.depth-card .depth-lift-more { transform: translateZ(30px); }
+@media (prefers-reduced-motion: reduce) {
+  .depth-card, .depth-card[data-tilt] { transform: none; transition: box-shadow 0.3s; }
+  .depth-card::after { display: none; }
+}
+
 /* Festival feature (FestivalFeature.tsx): CSS-only motion, frozen by the reduced-motion rule above */
 .festival-gold {
   background: linear-gradient(100deg, #ffe08a 0%, #f6a61c 45%, #ffd36b 70%, #f39a1e 100%);

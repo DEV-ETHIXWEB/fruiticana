@@ -72,7 +72,7 @@ export default async function ContactPage() {
 
         {office && (
           <Reveal delay={0.1} className="mt-6 lg:mt-8 xl:mt-10">
-            <div className="relative h-[clamp(17rem,34vw,27rem)] overflow-hidden rounded-[var(--radius-card)] bg-paper ring-1 ring-ink/10">
+            <div className="relative h-[clamp(20rem,34vw,27rem)] overflow-hidden rounded-[var(--radius-card)] bg-paper ring-1 ring-ink/10">
               <StoreMap lat={office.lat} lng={office.lng} label={t.contact.mapLabel} />
               <div className="pointer-events-none absolute inset-x-3 top-3 flex sm:inset-x-auto sm:top-5 sm:left-5">
                 <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white/95 px-4 py-3 shadow-[0_14px_34px_-16px_rgb(15_59_38/0.45)] ring-1 ring-ink/[0.06] backdrop-blur-sm sm:px-5">

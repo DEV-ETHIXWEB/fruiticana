@@ -195,6 +195,7 @@ export const pa: Widen<typeof en> = {
     finderTitle: "ਤੁਹਾਡੇ *ਨੇੜੇ* ਵੀ ਇੱਕ Fruiticana ਹੈ।",
     finderIntro: (n: number) => `ਬ੍ਰਿਟਿਸ਼ ਕੋਲੰਬੀਆ ਅਤੇ ਅਲਬਰਟਾ ਵਿੱਚ ${n} ਸਟੋਰ। ਪੋਸਟਲ ਕੋਡ ਨਾਲ ਲੱਭੋ, ਸ਼ਹਿਰ ਅਨੁਸਾਰ ਦੇਖੋ, ਜਾਂ ਸਾਨੂੰ ਤੁਹਾਡੇ ਸਭ ਤੋਂ ਨੇੜੇ ਦਾ ਸਟੋਰ ਲੱਭਣ ਦਿਓ।`,
     allLocations: "ਸਾਰੇ ਸਟੋਰ",
+    moreCities: "ਹੋਰ ਸ਼ਹਿਰ",
     byCityEyebrow: "ਸ਼ਹਿਰ ਅਨੁਸਾਰ ਸਟੋਰ",
     byCityTitle: "ਹਰ *ਸ਼ਹਿਰ* ਵਿੱਚ ਸਾਡੇ ਸਟੋਰ",
     storeUnit: () => "ਸਟੋਰ",

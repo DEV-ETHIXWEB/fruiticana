@@ -4,6 +4,8 @@ import { Reveal, SplitHeading } from "@/components/motion/primitives";
 import { PageHero } from "@/components/page/PageHero";
 import { StoreLocator } from "@/components/stores/StoreLocator";
 import { JsonLd } from "@/components/ui/JsonLd";
+import { DepthCard } from "@/components/ui/DepthCard";
+import { formatHours } from "@/lib/hours";
 import { getRetailStores, getStores } from "@/lib/content";
 import { getLocale, getT } from "@/i18n/server";
 import { pageMetadata, storeListLd } from "@/lib/seo";
@@ -17,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StoreFinderPage() {
-  const t = await getT();
+  const [t, lang] = await Promise.all([getT(), getLocale()]);
   const [stores, retail] = await Promise.all([getStores(), getRetailStores()]);
   // Busiest city first, as in the city cards above. A city with more than a handful of stores
   // (Surrey has fourteen) gets a band of its own across the full width, and the rest sit in a
@@ -44,52 +46,67 @@ export default async function StoreFinderPage() {
     .filter((p) => p.total > 0);
 
   /**
-   * One city in the directory: the city name links to its own page, each store to its page.
-   * `band` is a city with enough stores to run across the full width, its list set in columns.
+   * One store in the directory: a depth card naming the store, its street and hours, and
+   * (in the shared grid) its city. The first card of each city carries that city's anchor.
    */
-  const cityBlock = (city: string, list: typeof retail, i: number, band: boolean) => {
-    const name = t.places[city as keyof typeof t.places] ?? city;
+  const cardCell = "flex grow basis-full scroll-mt-28 sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.333%-0.667rem)] xl:basis-[calc(25%-0.9375rem)] *:w-full";
+  const storeCard = (s: (typeof retail)[number], showCity: boolean, anchor: boolean) => {
+    const city = t.places[s.locality as keyof typeof t.places] ?? s.locality;
     return (
-      <Reveal key={city} delay={Math.min(i, 5) * 0.04} id={citySlug(city)} className={`scroll-mt-28 ${band ? "mt-10 mb-14" : ""}`}>
-        {/* A real heading, so the directory can still be navigated by heading and each city
-            name carries its weight on the page search engines rank for "Fruiticana <city>". */}
-        <h3>
-          <Link
-            href={cityPath(city)}
-            aria-label={t.stores.seeCity(name, list.length)}
-            className="group/city flex items-baseline justify-between gap-3 border-b border-ink/15 pb-2.5 transition-colors duration-300 hover:border-leaf"
-          >
-            <span className={`font-display leading-tight text-ink transition-colors duration-300 group-hover/city:text-leaf ${band ? "text-2xl" : "text-xl"}`}>{name}</span>
-            <span className="text-[0.7rem] font-semibold tracking-[0.18em] text-muted uppercase tabular-nums">{t.flyers.stores(list.length)}</span>
-          </Link>
-        </h3>
-        <ul className={band ? "gap-x-10 sm:columns-2 lg:columns-4" : ""}>
-          {list.map((s) => (
-            <li key={s.slug} className="break-inside-avoid">
-              <Link href={`/storefinder/${s.slug}`} className="group/store block border-b border-ink/[0.07] py-3 transition-colors duration-300 hover:border-leaf/40">
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="font-medium text-ink transition-colors duration-300 group-hover/store:text-leaf">{s.name}</span>
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 24 24"
-                    className="size-3.5 shrink-0 translate-y-px text-leaf opacity-0 transition-[opacity,transform] duration-300 group-hover/store:translate-x-0.5 group-hover/store:opacity-100"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="m9 6 6 6-6 6" />
-                  </svg>
-                </span>
-                <span className="mt-0.5 block text-sm text-muted">{s.street}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
+      <li key={s.slug} id={anchor ? citySlug(s.locality) : undefined} className={cardCell}>
+        <DepthCard
+          href={`/storefinder/${s.slug}`}
+          className="group/store flex h-full flex-col rounded-[1.25rem] bg-white p-5 shadow-[0_1px_2px_rgb(28_26_21/0.04),0_12px_32px_-22px_rgb(15_59_38/0.35)] ring-1 ring-ink/[0.06] hover:shadow-[0_2px_4px_rgb(28_26_21/0.04),0_28px_50px_-26px_rgb(15_59_38/0.45)] sm:p-6"
+        >
+          <span className="depth-lift flex items-start justify-between gap-3">
+            <span className="min-w-0">
+              {showCity && <span className="mb-1.5 block text-[0.68rem] font-semibold tracking-[0.18em] text-leaf uppercase">{city}</span>}
+              <span className="block font-display text-[1.3rem] leading-tight text-forest">{s.name}</span>
+            </span>
+            <span className="depth-lift-more grid size-8 shrink-0 place-items-center rounded-full bg-paper text-forest transition-colors duration-300 group-hover/store:bg-forest group-hover/store:text-cream">
+              <svg aria-hidden viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </span>
+          </span>
+          <span className="depth-lift mt-2 mb-4 block text-sm text-muted">{s.street}</span>
+          <span className="depth-lift mt-auto flex items-center gap-2 border-t border-ink/[0.07] pt-3.5 text-[0.8rem] text-ink-soft">
+            <svg aria-hidden viewBox="0 0 24 24" className="size-3.5 text-leaf" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            {formatHours(s, lang)}
+          </span>
+        </DepthCard>
+      </li>
     );
   };
+
+  /** A group heading: the city (linked to its page) or "more cities", with its store count. */
+  const groupHeading = (label: string, count: number, href?: string, aria?: string) => {
+    const inner = (
+      <>
+        <span className="font-display text-2xl leading-tight text-ink transition-colors duration-300 group-hover/city:text-leaf">{label}</span>
+        <span className="text-[0.7rem] font-semibold tracking-[0.18em] text-muted uppercase tabular-nums">{t.flyers.stores(count)}</span>
+      </>
+    );
+    const cls = "group/city flex items-baseline justify-between gap-3 border-b border-ink/15 pb-2.5 transition-colors duration-300";
+    return (
+      <h3 className="mb-5">
+        {href ? (
+          <Link href={href} aria-label={aria} className={`${cls} hover:border-leaf`}>
+            {inner}
+          </Link>
+        ) : (
+          <span className={cls}>{inner}</span>
+        )}
+      </h3>
+    );
+  };
+  // Full rows of 1 / 2 / 3 / 4 cards; the cards of a last, incomplete row grow to fill it, so
+  // the directory never ends in a half-empty row whatever the number of stores.
+  const cardGrid = "flex flex-wrap gap-4 xl:gap-5";
+  const smallStores = smallCities.flatMap(([, list]) => list);
 
   return (
     <>
@@ -153,10 +170,23 @@ export default async function StoreFinderPage() {
           <h2 className="font-display text-title text-forest">{t.stores.allLocations}</h2>
           <p className="text-[0.75rem] font-semibold tracking-[0.2em] text-muted uppercase tabular-nums">{t.flyers.stores(retail.length)}</p>
         </div>
-        {bigCities.map(([city, list], i) => cityBlock(city, list, i, true))}
-        <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
-          {smallCities.map(([city, list], i) => cityBlock(city, list, i, false))}
-        </div>
+        {/* A city with many stores (Surrey) gets its own grid; every other city shares one
+            grid, each card naming its city, so no city leaves a half-empty row. */}
+        {bigCities.map(([city, list]) => {
+          const name = t.places[city as keyof typeof t.places] ?? city;
+          return (
+            <Reveal key={city} className="mt-10">
+              {groupHeading(name, list.length, cityPath(city), t.stores.seeCity(name, list.length))}
+              <ul className={cardGrid}>{list.map((s, i) => storeCard(s, false, i === 0))}</ul>
+            </Reveal>
+          );
+        })}
+        {smallStores.length > 0 && (
+          <Reveal className="mt-14">
+            {groupHeading(t.stores.moreCities, smallStores.length)}
+            <ul className={cardGrid}>{smallStores.map((s, i) => storeCard(s, true, i === 0 || smallStores[i - 1].locality !== s.locality))}</ul>
+          </Reveal>
+        )}
       </section>
     </>
   );

@@ -192,6 +192,7 @@ export const en = {
     finderTitle: "There’s a Fruiticana *near* *you.*",
     finderIntro: (n: number) => `${n} stores across British Columbia and Alberta. Search by postal code, browse by city, or let us find the closest one.`,
     allLocations: "All locations",
+    moreCities: "More cities",
     byCityEyebrow: "Stores by city",
     byCityTitle: "Our stores, *city* by city",
     storeUnit: (n: number) => (n === 1 ? "store" : "stores"),
