@@ -15,7 +15,7 @@ import { cityPath, commonHours, groupByCity } from "@/lib/cities";
 import { getFlyers, getRetailStores } from "@/lib/content";
 import { formatHours } from "@/lib/hours";
 import { pageMetadata } from "@/lib/seo";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, telHref } from "@/lib/site";
 
 type Props = PageProps<"/[lang]/indian-grocery-store/[city]">;
 
@@ -117,7 +117,7 @@ export default async function CityPage({ params }: Props) {
                   <Icon name="clock" className="size-3.5" /> {formatHours(s, lang)}
                 </p>
                 <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5 text-sm font-semibold">
-                  <a href={`tel:+1${s.phone.replace(/\D/g, "")}`} className="inline-flex items-center gap-1.5 text-forest hover:text-leaf">
+                  <a href={telHref(s.phone)} className="inline-flex items-center gap-1.5 text-forest hover:text-leaf">
                     <Icon name="phone" className="size-3.5" /> {s.phone}
                   </a>
                   <a

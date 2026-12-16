@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@/i18n/I18nProvider";
+import { telHref } from "@/lib/site";
 import { AnimatePresence, m } from "motion/react";
 import Link from "@/i18n/Link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -59,6 +60,8 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
     else withKm.sort((a, b) => Number(Boolean(a.s.isHeadOffice)) - Number(Boolean(b.s.isHeadOffice)));
     return withKm;
   }, [stores, query, city, origin]);
+  // the head office is listed (and pinned) but is not a store, so it is left out of the counts
+  const storeResults = results.filter((r) => !r.s.isHeadOffice).length;
 
   /* ------------------------------ map ------------------------------ */
   useEffect(() => {
@@ -286,7 +289,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
       <div className="grid grid-cols-2 border-b border-ink/[0.07] lg:hidden">
         {(["list", "map"] as const).map((v) => (
           <button key={v} type="button" onClick={() => (v === "map" ? showMap() : setView(v))} aria-pressed={view === v} className={`py-3 text-sm font-semibold capitalize ${view === v ? "bg-cream text-forest" : "text-muted"}`}>
-            {v === "list" ? t.stores.listTab(results.length) : t.stores.mapTab}
+            {v === "list" ? t.stores.listTab(storeResults) : t.stores.mapTab}
           </button>
         ))}
       </div>
@@ -295,7 +298,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
         {/* relative: the rows carry sr-only labels, which are position:absolute. Without a
             positioned ancestor here their containing block is the page, so they escape this
             list's scrolling box and stretch the document far below the footer. */}
-        <ul className={`relative overflow-y-auto overscroll-contain lg:block ${view === "list" ? "block max-h-[70vh] lg:max-h-none" : "hidden"}`} data-lenis-prevent aria-label={t.stores.storeCount(results.length)}>
+        <ul className={`relative overflow-y-auto overscroll-contain lg:block ${view === "list" ? "block max-h-[70vh] lg:max-h-none" : "hidden"}`} data-lenis-prevent aria-label={t.stores.storeCount(storeResults)}>
           {results.length === 0 && <li className="p-8 text-center text-ink-soft">{t.stores.noResults(query)}</li>}
           {results.map(({ s, km }) => (
             <li
@@ -329,7 +332,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
                 </button>
               </div>
               <div className="-mt-2 flex flex-wrap gap-x-5 gap-y-2 px-5 pb-5 text-[0.82rem] font-semibold">
-                <a href={`tel:+1${s.phone.replace(/\D/g, "")}`} className="inline-flex items-center gap-1.5 text-forest hover:text-leaf">
+                <a href={telHref(s.phone)} className="inline-flex items-center gap-1.5 text-forest hover:text-leaf">
                   <Icon name="phone" className="size-3.5" /> {s.phone}
                 </a>
                 <a href={directions(s)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-forest hover:text-leaf">

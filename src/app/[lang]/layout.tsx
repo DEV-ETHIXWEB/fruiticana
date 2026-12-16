@@ -5,7 +5,7 @@ import { htmlLang, isLocale, locales, punjabiLive } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { LanguageLoader } from "@/i18n/LanguageLoader";
-import { langSwitchBoot, langSwitchScript } from "@/i18n/transition";
+import { langSwitchBoot } from "@/i18n/transition";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { SITE_URL } from "@/lib/site";
 import { SiteShell } from "./SiteShell";
@@ -63,14 +63,19 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html lang={htmlLang[lang]} className={fontVariables} suppressHydrationWarning>
       <body>
         {/* First in the body, so the language ring is part of the first frame: on the way
-            into the other language it has to be up before anything else is painted. */}
-        {punjabiLive && <script dangerouslySetInnerHTML={{ __html: langSwitchBoot }} />}
+            into the other language it has to be up before anything else is painted (a
+            streamed page can paint before the end of the body arrives). */}
+        {punjabiLive && (
+          <>
+            <script dangerouslySetInnerHTML={{ __html: langSwitchBoot }} />
+            <LanguageLoader />
+          </>
+        )}
         <I18nProvider lang={lang}>
           <MotionProvider>
             <SiteShell>{children}</SiteShell>
           </MotionProvider>
         </I18nProvider>
-        {punjabiLive && <LanguageLoader />}
         {/* last in the body: an inline script waits for the stylesheet, and here that holds
             up nothing (at the top it would delay discovering the hero image) */}
         <TrackClicks />
@@ -80,12 +85,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             <script defer src="/_vercel/insights/script.js" />
           </>
         )}
-        {punjabiLive && (
-          <>
-            <script dangerouslySetInnerHTML={{ __html: langSwitchScript }} />
-            <script type="speculationrules" dangerouslySetInnerHTML={{ __html: speculation }} />
-          </>
-        )}
+        {punjabiLive && <script type="speculationrules" dangerouslySetInnerHTML={{ __html: speculation }} />}
       </body>
     </html>
   );

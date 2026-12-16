@@ -1,4 +1,5 @@
 import { ContactForm } from "@/components/forms/ContactForm";
+import { telHref } from "@/lib/site";
 import { Reveal } from "@/components/motion/primitives";
 import { PageHero } from "@/components/page/PageHero";
 import { RichText } from "@/components/page/RichText";
@@ -17,7 +18,7 @@ export async function generateMetadata() {
 export default async function ContactPage() {
   const [page, settings, stores, all, t, lang] = await Promise.all([getPage("contact"), getSettings(), getRetailStores(), getStores(), getT(), getLocale()]);
   const office = all.find((s) => s.isHeadOffice);
-  const tel = `tel:+1${settings.phone.replace(/\D/g, "")}`;
+  const tel = telHref(settings.phone);
   return (
     <>
       <PageHero eyebrow={page.eyebrow} title={t.contact.title} intro={page.intro} crumbs={[{ name: t.common.contact, path: PATH }]} />

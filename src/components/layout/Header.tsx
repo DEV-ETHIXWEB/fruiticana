@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { useI18n } from "@/i18n/I18nProvider";
-import { localizedNav } from "@/lib/site";
+import { localizedNav, telHref } from "@/lib/site";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -274,7 +274,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
                   <Icon name="flyer" className="size-4" /> {t.common.specials}
                 </Link>
                 <LanguageSwitcher variant="menu" className="col-span-2" />
-                <a href={`tel:+1${phone.replace(/\D/g, "")}`} className="col-span-2 mt-2 text-center text-sm text-cream/80">
+                <a href={telHref(phone)} className="col-span-2 mt-2 text-center text-sm text-cream/80">
                   {t.header.headOfficePhone(phone)}
                 </a>
               </m.div>

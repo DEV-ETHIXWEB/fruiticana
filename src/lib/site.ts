@@ -1,5 +1,14 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.fruiticana.com").replace(/\/$/, "");
 
+/**
+ * tel: link for a North American number however it was typed ("604-502-0005",
+ * "(604) 502 0005", "+1 604 502 0005"): the country code is added once, never twice.
+ */
+export const telHref = (phone: string) => {
+  const digits = phone.replace(/\D/g, "");
+  return `tel:+1${digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits}`;
+};
+
 export const absoluteUrl = (path = "/") => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
 /** Site navigation. Labels and blurbs live in the dictionaries (`nav` / `navBlurb`), keyed by id. */

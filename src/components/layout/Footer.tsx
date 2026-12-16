@@ -1,4 +1,5 @@
 import Link from "@/i18n/Link";
+import { telHref } from "@/lib/site";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { Icon, socialIcon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
@@ -34,7 +35,7 @@ const link = "text-[0.9rem] text-ink/85 transition-colors hover:text-chili-deep"
 export async function Footer({ settings, stores }: { settings: SiteSettings; stores: Store[] }) {
   const t = await getT();
   const label = (key: string) => (key in t.common ? t.common[key as keyof typeof t.common] : t.nav[key as keyof typeof t.nav]);
-  const tel = `tel:+1${settings.phone.replace(/\D/g, "")}`;
+  const tel = telHref(settings.phone);
   const retail = stores.filter((s) => !s.isHeadOffice);
   const cities = Object.entries(
     retail.reduce<Record<string, number>>((acc, s) => ((acc[s.locality] = (acc[s.locality] ?? 0) + 1), acc), {}),

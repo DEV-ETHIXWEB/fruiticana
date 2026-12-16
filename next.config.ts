@@ -54,8 +54,9 @@ const baseSecurityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000" },
 ];
 
-// Production only: dev needs eval.
-const cspHeader = process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: csp }] : [];
+// Production only: dev needs eval. (Next rejects a route with an empty header list, so in
+// development the CSP route is left out altogether rather than given no headers.)
+const cspRoute = process.env.NODE_ENV === "production" ? [{ source: "/((?!studio(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: csp }] }] : [];
 
 const nextConfig: NextConfig = {
   devIndicators: false,
@@ -87,7 +88,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: baseSecurityHeaders },
-      { source: "/((?!studio(?:/|$)).*)", headers: cspHeader },
+      ...cspRoute,
       { source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },

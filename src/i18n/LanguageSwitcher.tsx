@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { LANG_COOKIE, localizePath, punjabiLive, stripLocale, SWITCH_KEY, type Locale } from "./config";
 import { useI18n } from "./I18nProvider";
+import { useIsNotFound } from "./notFoundFlag";
 import { startLangSwitch } from "./transition";
 
 /**
@@ -18,7 +19,8 @@ import { startLangSwitch } from "./transition";
  */
 export function useLanguageLink(target: Locale, onActivate?: () => void) {
   const { path } = stripLocale(usePathname() || "/");
-  const href = localizePath(path, target);
+  // on the 404 page the same address in the other language is another 404: go home instead
+  const href = localizePath(useIsNotFound() ? "/" : path, target);
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // opening the other language in a new tab or window leaves this page as it is
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

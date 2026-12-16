@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { telHref } from "@/lib/site";
 import Image from "next/image";
 import Link from "@/i18n/Link";
 import { notFound } from "next/navigation";
@@ -61,7 +62,7 @@ export default async function StorePage({ params }: PageProps<"/[lang]/storefind
   const place = t.places[store.locality as keyof typeof t.places] ?? store.locality;
   const address = `${store.street}, ${store.locality}, ${store.province}${store.postalCode ? ` ${store.postalCode}` : ""}`;
   const dirs = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`Fruiticana ${address}`)}`;
-  const tel = `tel:+1${store.phone.replace(/\D/g, "")}`;
+  const tel = telHref(store.phone);
 
   return (
     <>
