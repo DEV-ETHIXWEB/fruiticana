@@ -6,10 +6,10 @@ import { StoreLocator } from "@/components/stores/StoreLocator";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { DepthCard } from "@/components/ui/DepthCard";
 import { formatHours } from "@/lib/hours";
-import { getRetailStores, getStores } from "@/lib/content";
+import { getRetailStores, getSettings, getStores } from "@/lib/content";
 import { getLocale, getT } from "@/i18n/server";
 import { pageMetadata, storeListLd } from "@/lib/seo";
-import { citySlug } from "@/lib/site";
+import { citySlug, telHref } from "@/lib/site";
 import { cityPath } from "@/lib/cities";
 
 const PATH = "/storefinder";
@@ -20,7 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function StoreFinderPage() {
   const [t, lang] = await Promise.all([getT(), getLocale()]);
-  const [stores, retail] = await Promise.all([getStores(), getRetailStores()]);
+  const [stores, retail, settings] = await Promise.all([getStores(), getRetailStores(), getSettings()]);
+  const office = stores.find((s) => s.isHeadOffice);
+  const officeHours = t.contact.officeHours(formatHours(office ?? { opens: "09:00", closes: "17:00" }, lang));
   // Busiest city first, as in the city cards above. A city with more than a handful of stores
   // (Surrey has fourteen) gets a band of its own across the full width, and the rest sit in a
   // grid under it: one tall column beside nine short ones would leave the page full of holes.
@@ -49,7 +51,7 @@ export default async function StoreFinderPage() {
    * One store in the directory: a depth card naming its city, the store, its street and
    * hours, always in that order. The first card of each city carries that city's anchor.
    */
-  const cardCell = "flex w-full scroll-mt-28 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)] xl:w-[calc(25%-0.9375rem)] *:w-full";
+  const cardCell = "flex scroll-mt-28 *:w-full";
   const storeCard = (s: (typeof retail)[number], anchor: boolean) => {
     const city = t.places[s.locality as keyof typeof t.places] ?? s.locality;
     return (
@@ -103,10 +105,58 @@ export default async function StoreFinderPage() {
       </h3>
     );
   };
-  // Every card is the same size (one width per breakpoint, one minimum height sized for the
-  // longest name). A last, incomplete row is centred rather than stretched, so no card is
-  // ever bigger than the rest.
-  const cardGrid = "flex flex-wrap justify-center gap-4 xl:gap-5";
+  // Every card is the same size: a 1 / 2 / 3 / 4 column grid, cards aligned left. The cells a
+  // short last row leaves empty are not wasted: a help tile fills exactly that space.
+  const cardGrid = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5";
+  /**
+   * How many columns the filler tile spans at 1 / 2 / 3 / 4 columns: the cells left in the last
+   * row, or the whole row when the cards come out even. Set as custom properties (.dir-fill).
+   */
+  const fillSpan = (n: number) =>
+    Object.fromEntries([1, 2, 3, 4].map((c) => [`--s${c}`, String(n % c === 0 ? c : c - (n % c))])) as React.CSSProperties;
+  const arrow = (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+  /** Filler for the busiest city's grid: a short contact prompt. */
+  const helpTile = (n: number) => (
+    <li className="dir-fill @container" style={fillSpan(n)}>
+      <Link
+        href="/contact"
+        className="grain group/help relative flex h-full min-h-[11.25rem] flex-col justify-between gap-5 overflow-hidden rounded-[1.25rem] bg-forest p-5 text-cream sm:p-6 lg:min-h-[12.375rem] @lg:flex-row @lg:items-end"
+      >
+        <span className="relative z-10 block max-w-[30rem]">
+          <span className="mb-1.5 block text-[0.68rem] font-semibold tracking-[0.18em] text-turmeric uppercase">{t.stores.helpEyebrow}</span>
+          <span className="block font-display text-[1.35rem] leading-[1.2] @lg:text-[1.6rem]">{t.stores.helpTitle}</span>
+          <span className="mt-2 hidden text-sm text-cream/75 @lg:block">{t.stores.helpBody}</span>
+        </span>
+        <span className="relative z-10 inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-turmeric px-4 py-2.5 text-sm font-semibold text-forest-deep transition-transform duration-300 group-hover/help:translate-x-0.5 @lg:self-end">
+          {t.stores.helpCta} {arrow}
+        </span>
+      </Link>
+    </li>
+  );
+  /** Filler for the shared grid: head office's number, big, one tap to call. */
+  const callTile = (n: number) => (
+    <li className="dir-fill @container" style={fillSpan(n)}>
+      <a
+        href={telHref(settings.phone)}
+        className="group/call relative flex h-full min-h-[11.25rem] flex-col justify-between gap-4 overflow-hidden rounded-[1.25rem] bg-turmeric p-5 text-forest-deep sm:p-6 lg:min-h-[12.375rem] @lg:flex-row @lg:items-end"
+      >
+        <span className="block">
+          <span className="mb-1.5 block text-[0.68rem] font-semibold tracking-[0.18em] uppercase">{t.stores.callEyebrow}</span>
+          <span className="block font-display text-[clamp(1.7rem,9cqi,2.6rem)] leading-none tracking-tight tabular-nums">{settings.phone}</span>
+        </span>
+        <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm @lg:flex-col @lg:items-end">
+          <span className="text-forest-deep/75">{officeHours}</span>
+          <span className="inline-flex items-center gap-2 font-semibold">
+            {t.stores.callCta} <span className="transition-transform duration-300 group-hover/call:translate-x-0.5">{arrow}</span>
+          </span>
+        </span>
+      </a>
+    </li>
+  );
   const smallStores = smallCities.flatMap(([, list]) => list);
 
   return (
@@ -178,14 +228,20 @@ export default async function StoreFinderPage() {
           return (
             <Reveal key={city} className="mt-10">
               {groupHeading(name, list.length, cityPath(city), t.stores.seeCity(name, list.length))}
-              <ul className={cardGrid}>{list.map((s, i) => storeCard(s, i === 0))}</ul>
+              <ul className={cardGrid}>
+                {list.map((s, i) => storeCard(s, i === 0))}
+                {helpTile(list.length)}
+              </ul>
             </Reveal>
           );
         })}
         {smallStores.length > 0 && (
           <Reveal className="mt-14">
             {groupHeading(t.stores.moreCities, smallStores.length)}
-            <ul className={cardGrid}>{smallStores.map((s, i) => storeCard(s, i === 0 || smallStores[i - 1].locality !== s.locality))}</ul>
+            <ul className={cardGrid}>
+              {smallStores.map((s, i) => storeCard(s, i === 0 || smallStores[i - 1].locality !== s.locality))}
+              {callTile(smallStores.length)}
+            </ul>
           </Reveal>
         )}
       </section>

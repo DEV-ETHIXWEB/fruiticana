@@ -549,3 +549,10 @@ html:not([data-lang-to]):lang(pa) .lang-loader-name [data-to="pa"] {
   15% { opacity: 0.9; }
   100% { opacity: 0; transform: translateY(-360px) translateX(18px); }
 }
+
+/* Directory filler tile: spans exactly the cells the last row of store cards leaves empty
+   (the spans per column count are set inline as --s1 to --s4). */
+.dir-fill { grid-column: span var(--s1) / span var(--s1); }
+@media (width >= 40rem) { .dir-fill { grid-column: span var(--s2) / span var(--s2); } }
+@media (width >= 64rem) { .dir-fill { grid-column: span var(--s3) / span var(--s3); } }
+@media (width >= 80rem) { .dir-fill { grid-column: span var(--s4) / span var(--s4); } }
