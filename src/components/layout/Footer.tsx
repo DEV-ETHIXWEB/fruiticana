@@ -66,7 +66,7 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
                   aria-label={t.footer.social(s.label)}
                   className="group/social grid size-12 place-items-center rounded-full bg-forest text-cream shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_10px_20px_-10px_rgb(0_58_26/0.7)] transition-[transform,background-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_16px_26px_-12px_rgb(0_58_26/0.8)] focus-visible:-translate-y-0.5"
                 >
-                  <BrandIcon name={socialBrand(s.label)} className="size-[1.4rem] transition-transform duration-300 ease-out group-hover/social:scale-110" />
+                  <BrandIcon name={socialBrand(s.label)} className="size-8 transition-transform duration-300 ease-out group-hover/social:scale-110" />
                 </a>
               </li>
             ))}
