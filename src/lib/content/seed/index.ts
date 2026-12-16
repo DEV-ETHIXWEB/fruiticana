@@ -8,20 +8,20 @@ const img = (src: string, alt: string, width: number, height: number): Img => ({
 /* Imagery, every photo below is Fruiticana's own, from the live site */
 /* ------------------------------------------------------------------ */
 export const photos = {
-  firstStore: img("/images/photos/first-store-1994.jpg", "The first Fruiticana store in Surrey, BC, with a “Now Open, Fresh Fruit & Vegetables” banner, 1994", 989, 660),
+  firstStore: img("/images/photos/first-store-1994.jpg", "The first Fruiticana store in Surrey, BC, with a “Now Open, Fresh Fruit & Vegetables” banner, 1994", 2400, 1602),
   flagship: img("/images/photos/flagship-scott-road.jpg", "Fruiticana’s flagship store on Scott Road in Surrey on its opening day", 2000, 1032),
   produceFloor: img("/images/photos/store-produce-floor.jpg", "Overhead view of a busy Fruiticana produce floor stocked with fresh fruits and vegetables", 2000, 1335),
-  spiceAisle: img("/images/photos/indican-spice-aisle.jpg", "A wall of Indican spice packets on a Fruiticana aisle", 990, 556),
+  spiceAisle: img("/images/photos/indican-spice-aisle.jpg", "A wall of Indican spice packets on a Fruiticana aisle", 2400, 1348),
   rajanMangoes: img("/images/photos/rajan-mangoes.jpg", "Boxes of ripe Rajan mangoes, exclusive to Fruiticana", 1980, 2640),
-  mangoCurry: img("/images/photos/mango-curry.jpg", "A brass pot of mango kadhi garnished with curry leaves and chili", 990, 660),
+  mangoCurry: img("/images/photos/mango-curry.jpg", "A brass pot of mango kadhi garnished with curry leaves and chili", 2400, 1600),
   mangoLassi: img("/images/photos/mango-lassi.jpg", "A glass of mango lassi with fresh-cut mango, yogurt and honey", 2000, 1333),
   president: img("/images/photos/tony-singh.jpg", "Tony Singh, President and CEO of Fruiticana", 131, 130),
-  miracleWeekend: img("/images/photos/bcch-miracle-weekend-2016.jpg", "Nikhita Singh presenting Fruiticana’s donation cheque on the BC Children’s Hospital Miracle Weekend broadcast", 990, 469),
-  anesthesiaMonitor: img("/images/photos/anesthesia-monitor.png", "Anesthesia monitor for BC Children’s Hospital", 311, 350),
+  miracleWeekend: img("/images/photos/bcch-miracle-weekend-2016.jpg", "Nikhita Singh presenting Fruiticana’s donation cheque on the BC Children’s Hospital Miracle Weekend broadcast", 2400, 1137),
+  anesthesiaMonitor: img("/images/photos/anesthesia-monitor.jpg", "Anesthesia monitor for BC Children’s Hospital", 311, 350),
   refugees: img("/images/photos/welcoming-refugees.jpg", "Fruiticana welcoming refugee families", 325, 150),
-  trucks: img("/images/banners/page-commitmenttoquality.jpg", "The Fruiticana delivery fleet beside fresh oranges and berries", 1800, 600),
-  checkout: img("/images/banners/page-employment.jpg", "Fruiticana team members serving customers at the checkout", 1800, 600),
-  firstAndNow: img("/images/banners/page-company.jpg", "Fruiticana’s first store in 1994 beside today’s Surrey head office", 1800, 600),
+  trucks: img("/images/banners/page-commitmenttoquality.jpg", "The Fruiticana delivery fleet beside fresh oranges and berries", 2880, 960),
+  checkout: img("/images/banners/page-employment.jpg", "Fruiticana team members serving customers at the checkout", 2880, 960),
+  firstAndNow: img("/images/banners/page-company.jpg", "Fruiticana’s first store in 1994 beside today’s Surrey head office", 2880, 960),
 };
 
 /* ------------------------------------------------------------------ */
@@ -57,16 +57,16 @@ export const flyers: Flyer[] = [
 
 /* The rotating banners from the legacy homepage, kept as a campaign rail. */
 export const campaigns: CampaignBanner[] = [
-  { id: "happy-diwali", label: "Happy Diwali from Fruiticana", href: "/flyers", endsOn: "2026-11-08", image: img("/images/banners/happy-diwali.jpg", "Happy Diwali from Fruiticana: Diljit Dosanjh with a basket of fresh fruit and vegetables and lit diyas", 1040, 300) },
-  { id: "now-open", label: "Now open: South Surrey", href: "/storefinder/south-surrey", image: img("/images/banners/now-open-south-surrey.jpg", "Fruiticana now open at 2990 152 St, South Surrey", 1040, 300) },
-  { id: "indican", label: "Indican, available exclusively at Fruiticana", href: "/indican", image: img("/images/banners/indican.jpg", "Indican, available exclusively at Fruiticana: Mango juice, Kheer rice and brown cane sugar", 1800, 517) },
-  { id: "weekly", label: "Weekly Specials", href: "/flyers", image: img("/images/banners/weekly-specials.jpg", "Fruiticana Weekly Specials", 1800, 600) },
-  { id: "quality", label: "Highest quality at lowest prices", href: "/commitment-to-quality", image: img("/images/banners/quality-lowest-prices.jpg", "Highest quality at lowest prices: apples, pomegranate, oranges, grapes and berries", 1800, 517) },
-  { id: "farm", label: "Farm to Table", href: "/farm-to-table", image: img("/images/banners/farm-to-table.jpg", "Fruiticana Hee Jaana: Farm to Table", 1800, 517) },
-  { id: "spices", label: "India SaY organic spices", href: "/flyers", image: img("/images/banners/spices.png", "India SaY organic spices, in store at Fruiticana", 1800, 517) },
-  { id: "lentils", label: "India SaY organic lentils", href: "/flyers", image: img("/images/banners/lentils.png", "India SaY organic lentils and dals, in store at Fruiticana", 1800, 517) },
-  { id: "locations", label: "Find a location", href: "/storefinder", image: img("/images/banners/locations.jpg", "Fruiticana locations across BC and Alberta", 1800, 517) },
-  { id: "company", label: "Our company", href: "/our-company", image: img("/images/banners/our-company.jpg", "Fruiticana offers its customers the highest quality of fresh fruits, vegetables and spices, at the best price", 1800, 517) },
+  { id: "happy-diwali", label: "Happy Diwali from Fruiticana", href: "/flyers", endsOn: "2026-11-08", image: img("/images/banners/happy-diwali.jpg", "Happy Diwali from Fruiticana: Diljit Dosanjh with a basket of fresh fruit and vegetables and lit diyas", 2880, 831) },
+  { id: "now-open", label: "Now open: South Surrey", href: "/storefinder/south-surrey", image: img("/images/banners/now-open-south-surrey.jpg", "Fruiticana now open at 2990 152 St, South Surrey", 2880, 831) },
+  { id: "indican", label: "Indican, available exclusively at Fruiticana", href: "/indican", image: img("/images/banners/indican.jpg", "Indican, available exclusively at Fruiticana: Mango juice, Kheer rice and brown cane sugar", 2880, 827) },
+  { id: "weekly", label: "Weekly Specials", href: "/flyers", image: img("/images/banners/weekly-specials.jpg", "Fruiticana Weekly Specials", 2880, 960) },
+  { id: "quality", label: "Highest quality at lowest prices", href: "/commitment-to-quality", image: img("/images/banners/quality-lowest-prices.jpg", "Highest quality at lowest prices: apples, pomegranate, oranges, grapes and berries", 2880, 827) },
+  { id: "farm", label: "Farm to Table", href: "/farm-to-table", image: img("/images/banners/farm-to-table.jpg", "Fruiticana Hee Jaana: Farm to Table", 2880, 827) },
+  { id: "spices", label: "India SaY organic spices", href: "/flyers", image: img("/images/banners/spices.jpg", "India SaY organic spices, in store at Fruiticana", 2880, 827) },
+  { id: "lentils", label: "India SaY organic lentils", href: "/flyers", image: img("/images/banners/lentils.jpg", "India SaY organic lentils and dals, in store at Fruiticana", 2880, 827) },
+  { id: "locations", label: "Find a location", href: "/storefinder", image: img("/images/banners/locations.jpg", "Fruiticana locations across BC and Alberta", 2880, 827) },
+  { id: "company", label: "Our company", href: "/our-company", image: img("/images/banners/our-company.jpg", "Fruiticana offers its customers the highest quality of fresh fruits, vegetables and spices, at the best price", 2880, 827) },
 ];
 
 export const promos: Promo[] = [
@@ -92,19 +92,19 @@ export const videos: Video[] = [
     youtubeId: "_DLaXnY2sGY",
     title: "Fruiticana Hee Jaana | Diljit Dosanjh",
     caption: "@diljitdosanjh says, Fruiticana samjda aye sannu te sadiya addata nu, ese krke ta sadde ghar da store aye. Fruiticana Hee Jaana!",
-    poster: img("/images/campaign/yt-_DLaXnY2sGY.jpg", "Diljit Dosanjh holding a Fruiticana bag", 990, 411),
+    poster: img("/images/campaign/yt-_DLaXnY2sGY.jpg", "Diljit Dosanjh holding a Fruiticana bag", 1920, 797),
   },
   {
     youtubeId: "oQ5fHG3SdMU",
     title: "Fresh Hai Na: Kehnda Ae Zamaana Fruiticana Hee Jaana",
     caption: "Diljit Dosanjh",
-    poster: img("/images/campaign/yt-oQ5fHG3SdMU.jpg", "Diljit Dosanjh in a Fruiticana apron in the produce section", 480, 360),
+    poster: img("/images/campaign/yt-oQ5fHG3SdMU.jpg", "Diljit Dosanjh in a Fruiticana apron in the produce section", 1440, 1080),
   },
   {
     youtubeId: "lhDf7fSrhyw",
     title: "Kehnda Ae Zamaana Fruiticana Hee Jaana",
     caption: "Diljit Dosanjh",
-    poster: img("/images/campaign/yt-lhDf7fSrhyw.jpg", "Diljit Dosanjh at a Fruiticana checkout", 1280, 720),
+    poster: img("/images/campaign/yt-lhDf7fSrhyw.jpg", "Diljit Dosanjh at a Fruiticana checkout", 1920, 1080),
   },
 ];
 
@@ -197,7 +197,7 @@ export const pages: Record<string, Page> = {
     title: "Farm to Table",
     eyebrow: "Our Company",
     intro: "Fruiticana is committed to providing fresh produce daily in all of its stores.",
-    heroImage: img("/images/banners/page-farmtotable.jpg", "A crate of fresh fruit moving from farm field to kitchen table", 1800, 600),
+    heroImage: img("/images/banners/page-farmtotable.jpg", "A crate of fresh fruit moving from farm field to kitchen table", 2880, 960),
     seoTitle: "Farm to Table: Fresh Local Produce Daily | Fruiticana",
     seoDescription: "Fruiticana supports local farms: fruits and vegetables picked are delivered into every Fruiticana location within 12-24 hours.",
     body: [
@@ -222,7 +222,7 @@ export const pages: Record<string, Page> = {
     title: "Indican",
     eyebrow: "Our own brand · Since 1997",
     intro: "Indican brings to you the best ingredients from around the world right to your kitchen.",
-    heroImage: img("/images/banners/page-indican.jpg", "Indican, available exclusively at Fruiticana", 1800, 600),
+    heroImage: img("/images/banners/page-indican.jpg", "Indican, available exclusively at Fruiticana", 2880, 960),
     seoTitle: "Indican Spices | Fruiticana",
     seoDescription: "Indican is Fruiticana’s own brand of aromatic, all-natural spices, lentils and juices, handpicked by our experts and available exclusively at Fruiticana.",
     body: [
