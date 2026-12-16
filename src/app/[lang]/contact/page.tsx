@@ -22,52 +22,79 @@ export default async function ContactPage() {
   return (
     <>
       <PageHero eyebrow={page.eyebrow} title={t.contact.title} intro={page.intro} crumbs={[{ name: t.common.contact, path: PATH }]} />
-      <section className="container-x grid gap-10 pt-10 pb-16 lg:grid-cols-[22rem_1fr] lg:gap-16 lg:pt-12 lg:pb-12">
-        {/* First-screen content uses the CSS entrance (no JavaScript), so it paints immediately. */}
-        <aside className="space-y-4">
-          <div className="enter-rise" style={{ animationDelay: "0.25s" }}>
-            <RichText value={page.body} />
-          </div>
-          <div className="enter-rise" style={{ animationDelay: "0.35s" }}>
-            <div className="grain relative overflow-hidden rounded-[var(--radius-card)] bg-forest p-7 text-cream">
-              <div className="relative z-10 space-y-5">
-                <p className="text-[0.75rem] font-semibold tracking-[0.18em] text-turmeric uppercase">{t.common.headOffice}</p>
-                <address className="text-lg not-italic">
-                  {settings.headOffice.street},
-                  <br />
-                  {settings.headOffice.locality}, {settings.headOffice.province} {settings.headOffice.postalCode}
-                </address>
-                <div className="space-y-2.5 border-t border-cream/15 pt-5">
-                  <a href={tel} className="flex items-center gap-3 hover:text-turmeric">
-                    <Icon name="phone" className="size-4" /> {settings.phone}
-                  </a>
-                  <a href={`mailto:${settings.email}`} className="flex items-center gap-3 hover:text-turmeric">
-                    <Icon name="mail" className="size-4" /> {settings.email}
-                  </a>
-                  <a href={`mailto:${settings.jobsEmail}`} className="flex items-center gap-3 hover:text-turmeric">
-                    <Icon name="heart" className="size-4" /> {settings.jobsEmail} <span className="text-xs text-cream/75">{t.contact.careersTag}</span>
-                  </a>
+      {/* Row one: the head-office details and the form, side by side and ending on the same
+          line (the green card stretches to the form's height). Row two: the map, full width,
+          so it reads as a proper map rather than a thumbnail squeezed under the card. */}
+      <section className="container-x pt-10 pb-16 lg:pt-12 lg:pb-20">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-stretch lg:gap-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-10">
+          {/* First-screen content uses the CSS entrance (no JavaScript), so it paints immediately. */}
+          <aside className="flex flex-col gap-6">
+            <div className="enter-rise" style={{ animationDelay: "0.25s" }}>
+              <RichText value={page.body} />
+            </div>
+            <div className="enter-rise flex flex-1 flex-col" style={{ animationDelay: "0.35s" }}>
+              <div className="grain relative flex flex-1 flex-col overflow-hidden rounded-[var(--radius-card)] bg-forest p-7 text-cream sm:p-8">
+                <div className="relative z-10 flex flex-1 flex-col justify-between gap-5">
+                  <div className="space-y-5">
+                    <p className="text-[0.75rem] font-semibold tracking-[0.18em] text-turmeric uppercase">{t.common.headOffice}</p>
+                    <address className="text-lg not-italic">
+                      {settings.headOffice.street},
+                      <br />
+                      {settings.headOffice.locality}, {settings.headOffice.province} {settings.headOffice.postalCode}
+                    </address>
+                  </div>
+                  <div className="space-y-2.5 border-t border-cream/15 pt-5">
+                    <a href={tel} className="flex items-center gap-3 hover:text-turmeric">
+                      <Icon name="phone" className="size-4 shrink-0" /> {settings.phone}
+                    </a>
+                    <a href={`mailto:${settings.email}`} className="flex items-center gap-3 break-all hover:text-turmeric">
+                      <Icon name="mail" className="size-4 shrink-0" /> {settings.email}
+                    </a>
+                    <a href={`mailto:${settings.jobsEmail}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 hover:text-turmeric">
+                      <Icon name="heart" className="size-4 shrink-0" /> {settings.jobsEmail} <span className="text-xs text-cream/75">{t.contact.careersTag}</span>
+                    </a>
+                  </div>
+                  {/* address, contacts and hours spread evenly down the card, which is as tall as the form */}
+                  <p className="flex items-center gap-3 border-t border-cream/15 pt-5 text-sm text-cream/80">
+                    <Icon name="clock" className="size-4 shrink-0" /> {t.contact.officeHours(office ? formatHours(office, lang) : formatHours({ opens: "09:00", closes: "17:00" }, lang))}
+                  </p>
                 </div>
-                <p className="flex items-center gap-3 border-t border-cream/15 pt-5 text-sm text-cream/80">
-                  <Icon name="clock" className="size-4" /> {t.contact.officeHours(office ? formatHours(office, lang) : formatHours({ opens: "09:00", closes: "17:00" }, lang))}
-                </p>
               </div>
             </div>
-          </div>
-          {office && (
-            <Reveal delay={0.12}>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-paper ring-1 ring-ink/10">
-                <StoreMap lat={office.lat} lng={office.lng} label={t.contact.mapLabel} />
-              </div>
-            </Reveal>
-          )}
-        </aside>
-        <div className="enter-rise" style={{ animationDelay: "0.3s" }}>
-          <div className="relative rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-ink/[0.06] sm:p-8">
-            <h2 className="mb-6 font-display text-title text-forest">{t.contact.leaveMessage}</h2>
-            <ContactForm stores={stores.map((s) => `${s.name} (${s.locality})`)} />
+          </aside>
+          <div className="enter-rise flex" style={{ animationDelay: "0.3s" }}>
+            <div className="relative flex-1 rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-ink/[0.06] sm:p-8">
+              <h2 className="mb-6 font-display text-title text-forest">{t.contact.leaveMessage}</h2>
+              <ContactForm stores={stores.map((s) => `${s.name} (${s.locality})`)} />
+            </div>
           </div>
         </div>
+
+        {office && (
+          <Reveal delay={0.1} className="mt-6 lg:mt-8 xl:mt-10">
+            <div className="relative h-[clamp(17rem,34vw,27rem)] overflow-hidden rounded-[var(--radius-card)] bg-paper ring-1 ring-ink/10">
+              <StoreMap lat={office.lat} lng={office.lng} label={t.contact.mapLabel} />
+              <div className="pointer-events-none absolute inset-x-3 top-3 flex sm:inset-x-auto sm:top-5 sm:left-5">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white/95 px-4 py-3 shadow-[0_14px_34px_-16px_rgb(15_59_38/0.45)] ring-1 ring-ink/[0.06] backdrop-blur-sm sm:px-5">
+                  <span className="min-w-0">
+                    <span className="block text-[0.7rem] font-semibold tracking-[0.16em] text-leaf uppercase">{t.common.headOffice}</span>
+                    <span className="block text-sm font-medium text-ink">
+                      {settings.headOffice.street}, {settings.headOffice.locality}
+                    </span>
+                  </span>
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`Fruiticana ${settings.headOffice.street}, ${settings.headOffice.locality}, ${settings.headOffice.province}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-forest px-3.5 py-2 text-[0.8rem] font-semibold text-cream transition-colors hover:bg-leaf"
+                  >
+                    <Icon name="directions" className="size-3.5" /> {t.stores.getDirections}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        )}
       </section>
     </>
   );
