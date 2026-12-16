@@ -22,22 +22,23 @@ export default async function ContactPage() {
   return (
     <>
       <PageHero eyebrow={page.eyebrow} title={t.contact.title} intro={page.intro} crumbs={[{ name: t.common.contact, path: PATH }]} />
-      {/* Row one: the head-office details and the form, side by side and ending on the same
-          line (the green card stretches to the form's height). Row two: the map, full width,
-          so it reads as a proper map rather than a thumbnail squeezed under the card. */}
+      {/* Row one: the form (70%) beside the head-office details (30%), ending on the same line
+          (the green card stretches to the form's height). On phones the form comes first, right
+          under the title, so a customer can start writing at once; the details follow.
+          Row two: the map, full width. */}
       <section className="container-x pt-10 pb-16 lg:pt-12 lg:pb-20">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-stretch lg:gap-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-10">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:items-stretch lg:gap-8 xl:gap-10">
           {/* First-screen content uses the CSS entrance (no JavaScript), so it paints immediately. */}
           <aside className="flex flex-col gap-6">
-            <div className="enter-rise" style={{ animationDelay: "0.25s" }}>
+            <div className="enter-rise hidden text-[0.95rem] lg:block" style={{ animationDelay: "0.25s" }}>
               <RichText value={page.body} />
             </div>
             <div className="enter-rise flex flex-1 flex-col" style={{ animationDelay: "0.35s" }}>
-              <div className="grain relative flex flex-1 flex-col overflow-hidden rounded-[var(--radius-card)] bg-forest p-7 text-cream sm:p-8">
+              <div className="grain relative flex flex-1 flex-col overflow-hidden rounded-[var(--radius-card)] bg-forest p-6 text-cream sm:p-7">
                 <div className="relative z-10 flex flex-1 flex-col justify-between gap-5">
                   <div className="space-y-5">
                     <p className="text-[0.75rem] font-semibold tracking-[0.18em] text-turmeric uppercase">{t.common.headOffice}</p>
-                    <address className="text-lg not-italic">
+                    <address className="text-base not-italic xl:text-lg">
                       {settings.headOffice.street},
                       <br />
                       {settings.headOffice.locality}, {settings.headOffice.province} {settings.headOffice.postalCode}
@@ -62,7 +63,7 @@ export default async function ContactPage() {
               </div>
             </div>
           </aside>
-          <div className="enter-rise flex" style={{ animationDelay: "0.3s" }}>
+          <div className="enter-rise order-first flex lg:order-none" style={{ animationDelay: "0.3s" }}>
             <div className="relative flex-1 rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-ink/[0.06] sm:p-8">
               <h2 className="mb-6 font-display text-title text-forest">{t.contact.leaveMessage}</h2>
               <ContactForm stores={stores.map((s) => `${s.name} (${s.locality})`)} />

@@ -46,22 +46,22 @@ export default async function StoreFinderPage() {
     .filter((p) => p.total > 0);
 
   /**
-   * One store in the directory: a depth card naming the store, its street and hours, and
-   * (in the shared grid) its city. The first card of each city carries that city's anchor.
+   * One store in the directory: a depth card naming its city, the store, its street and
+   * hours, always in that order. The first card of each city carries that city's anchor.
    */
-  const cardCell = "flex grow basis-full scroll-mt-28 sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.333%-0.667rem)] xl:basis-[calc(25%-0.9375rem)] *:w-full";
-  const storeCard = (s: (typeof retail)[number], showCity: boolean, anchor: boolean) => {
+  const cardCell = "flex w-full scroll-mt-28 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)] xl:w-[calc(25%-0.9375rem)] *:w-full";
+  const storeCard = (s: (typeof retail)[number], anchor: boolean) => {
     const city = t.places[s.locality as keyof typeof t.places] ?? s.locality;
     return (
       <li key={s.slug} id={anchor ? citySlug(s.locality) : undefined} className={cardCell}>
         <DepthCard
           href={`/storefinder/${s.slug}`}
-          className="group/store flex h-full flex-col rounded-[1.25rem] bg-white p-5 shadow-[0_1px_2px_rgb(28_26_21/0.04),0_12px_32px_-22px_rgb(15_59_38/0.35)] ring-1 ring-ink/[0.06] hover:shadow-[0_2px_4px_rgb(28_26_21/0.04),0_28px_50px_-26px_rgb(15_59_38/0.45)] sm:p-6"
+          className="group/store flex h-full min-h-[11.25rem] flex-col rounded-[1.25rem] lg:min-h-[12.375rem] bg-white p-5 shadow-[0_1px_2px_rgb(28_26_21/0.04),0_12px_32px_-22px_rgb(15_59_38/0.35)] ring-1 ring-ink/[0.06] hover:shadow-[0_2px_4px_rgb(28_26_21/0.04),0_28px_50px_-26px_rgb(15_59_38/0.45)] sm:p-6"
         >
           <span className="depth-lift flex items-start justify-between gap-3">
             <span className="min-w-0">
-              {showCity && <span className="mb-1.5 block text-[0.68rem] font-semibold tracking-[0.18em] text-leaf uppercase">{city}</span>}
-              <span className="block font-display text-[1.3rem] leading-tight text-forest">{s.name}</span>
+              <span className="mb-1.5 block text-[0.68rem] font-semibold tracking-[0.18em] text-leaf uppercase">{city}</span>
+              <span className="block font-display text-[1.2rem] leading-[1.2] text-forest">{s.name}</span>
             </span>
             <span className="depth-lift-more grid size-8 shrink-0 place-items-center rounded-full bg-paper text-forest transition-colors duration-300 group-hover/store:bg-forest group-hover/store:text-cream">
               <svg aria-hidden viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
@@ -69,7 +69,7 @@ export default async function StoreFinderPage() {
               </svg>
             </span>
           </span>
-          <span className="depth-lift mt-2 mb-4 block text-sm text-muted">{s.street}</span>
+          <span className="depth-lift mt-1.5 mb-4 block text-sm text-muted">{s.street}</span>
           <span className="depth-lift mt-auto flex items-center gap-2 border-t border-ink/[0.07] pt-3.5 text-[0.8rem] text-ink-soft">
             <svg aria-hidden viewBox="0 0 24 24" className="size-3.5 text-leaf" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="9" />
@@ -103,9 +103,10 @@ export default async function StoreFinderPage() {
       </h3>
     );
   };
-  // Full rows of 1 / 2 / 3 / 4 cards; the cards of a last, incomplete row grow to fill it, so
-  // the directory never ends in a half-empty row whatever the number of stores.
-  const cardGrid = "flex flex-wrap gap-4 xl:gap-5";
+  // Every card is the same size (one width per breakpoint, one minimum height sized for the
+  // longest name). A last, incomplete row is centred rather than stretched, so no card is
+  // ever bigger than the rest.
+  const cardGrid = "flex flex-wrap justify-center gap-4 xl:gap-5";
   const smallStores = smallCities.flatMap(([, list]) => list);
 
   return (
@@ -177,14 +178,14 @@ export default async function StoreFinderPage() {
           return (
             <Reveal key={city} className="mt-10">
               {groupHeading(name, list.length, cityPath(city), t.stores.seeCity(name, list.length))}
-              <ul className={cardGrid}>{list.map((s, i) => storeCard(s, false, i === 0))}</ul>
+              <ul className={cardGrid}>{list.map((s, i) => storeCard(s, i === 0))}</ul>
             </Reveal>
           );
         })}
         {smallStores.length > 0 && (
           <Reveal className="mt-14">
             {groupHeading(t.stores.moreCities, smallStores.length)}
-            <ul className={cardGrid}>{smallStores.map((s, i) => storeCard(s, true, i === 0 || smallStores[i - 1].locality !== s.locality))}</ul>
+            <ul className={cardGrid}>{smallStores.map((s, i) => storeCard(s, i === 0 || smallStores[i - 1].locality !== s.locality))}</ul>
           </Reveal>
         )}
       </section>
