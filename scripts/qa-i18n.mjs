@@ -47,7 +47,7 @@ let total = 0;
 for (const path of paths) {
   await page.goto(base + path, { waitUntil: "networkidle" });
   await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+    for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 60)); }
   });
   for (const t of await page.locator("header nav [aria-expanded]").all()) await t.hover().catch(() => {});
   await page.waitForTimeout(300);

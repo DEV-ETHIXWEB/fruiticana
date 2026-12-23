@@ -103,7 +103,7 @@ export default async function HomePage() {
               accentClassName="italic text-chili"
             />
             {/* Three facts and one way on: kept deliberately sparse */}
-            <div className="mt-[clamp(1.75rem,5svh,3rem)] grid grid-cols-3 items-start gap-x-3 gap-y-6 border-t border-ink/10 pt-[clamp(1.25rem,4svh,2.25rem)] sm:flex sm:flex-wrap sm:items-end sm:gap-x-14">
+            <div className="stat-row mt-[clamp(1.75rem,5svh,3rem)] grid grid-cols-3 items-start gap-x-3 gap-y-6 border-t border-ink/10 pt-[clamp(1.25rem,4svh,2.25rem)] sm:flex sm:flex-wrap sm:items-end sm:gap-x-14">
               {[
                 { value: <Counter to={settings.founded} format={false} />, label: t.home.statFounded },
                 { value: <Counter to={retail.length} />, label: t.home.statStores },
@@ -218,8 +218,8 @@ export default async function HomePage() {
       {/* ---------------- President's message ----------------
           A dark editorial band: the founder's words, then the three things that keep the promise. */}
       <section className="grain relative isolate overflow-hidden bg-forest-deep py-12 text-cream max-[380px]:py-10! sm:py-[clamp(3.5rem,11svh,7rem)]">
-        <div aria-hidden className="pointer-events-none absolute -top-40 -left-40 -z-10 size-[36rem] rounded-full bg-[radial-gradient(circle,rgb(246_210_28/0.16),transparent_65%)] blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -right-32 -bottom-48 -z-10 size-[34rem] rounded-full bg-[radial-gradient(circle,rgb(226_35_26/0.14),transparent_65%)] blur-2xl" />
+        <div aria-hidden className="pointer-events-none absolute -top-40 -left-40 -z-10 size-[36rem] rounded-full bg-[radial-gradient(circle,rgb(246_210_28/0.16),transparent_65%)]" />
+        <div aria-hidden className="pointer-events-none absolute -right-32 -bottom-48 -z-10 size-[34rem] rounded-full bg-[radial-gradient(circle,rgb(226_35_26/0.14),transparent_65%)]" />
         <div className="container-x grid items-center gap-8 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16 xl:gap-24">
           <figure className="relative">
             <p className="eyebrow text-turmeric">{t.home.presidentEyebrow}</p>

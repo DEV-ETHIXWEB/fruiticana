@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 
 const PATH = "/privacy";
 /** Change this date whenever the policy text changes. */
-const UPDATED = "2026-11-04";
+const UPDATED = "2026-12-23";
 
 export async function generateMetadata() {
   const [t, lang] = await Promise.all([getT(), getLocale()]);

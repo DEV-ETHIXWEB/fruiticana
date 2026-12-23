@@ -2,6 +2,7 @@
 
 import { LazyMotion, MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
+import { useReducedMotion } from "./useStill";
 
 const loadFeatures = () => import("./features").then((mod) => mod.default);
 
@@ -17,8 +18,9 @@ const loadFeatures = () => import("./features").then((mod) => mod.default);
  * at their target and keeps colour and layout changes, which is what the setting asks for.
  */
 export function MotionProvider({ children }: { children: ReactNode }) {
+  const still = useReducedMotion();
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={still ? "always" : "user"}>
       <LazyMotion features={loadFeatures} strict>
         {children}
       </LazyMotion>

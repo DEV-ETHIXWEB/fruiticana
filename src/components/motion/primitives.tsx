@@ -1,6 +1,7 @@
 "use client";
 
-import { m, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { m, useInView, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { useReducedMotion } from "@/components/motion/useStill";
 import { useEffect, useLayoutEffect, useRef, type ElementType, type ReactNode } from "react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -52,7 +53,14 @@ export function Reveal({
   const reduce = useReducedMotion();
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reduce || !belowFold(el)) return;
+    if (!el) return;
+    if (reduce) {
+      // motion was switched off after this block had been hidden: show it at once
+      el.style.opacity = "";
+      el.style.transform = "";
+      return;
+    }
+    if (!belowFold(el)) return;
     el.style.opacity = "0";
     el.style.transform = `translateY(${y}px)`;
     return onEnter(el, () => {
@@ -73,8 +81,16 @@ export function Stagger({ children, className, gap = 0.08 }: { children: ReactNo
   const reduce = useReducedMotion();
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reduce || !belowFold(el)) return;
+    if (!el) return;
     const items = [...el.querySelectorAll<HTMLElement>(":scope > [data-stagger-item]")];
+    if (reduce) {
+      items.forEach((it) => {
+        it.style.opacity = "";
+        it.style.transform = "";
+      });
+      return;
+    }
+    if (!belowFold(el)) return;
     items.forEach((it) => {
       it.style.opacity = "0";
       it.style.transform = "translateY(24px)";
@@ -152,13 +168,14 @@ export function SplitHeading({
       <m.span
         className="block"
         initial={reduce ? false : "hidden"}
+        animate={reduce ? "show" : undefined}
         whileInView="show"
         viewport={{ once: true, margin: "0px 0px -10% 0px" }}
         variants={{ hidden: {}, show: { transition: { staggerChildren: step, delayChildren: delay } } }}
       >
         {words((word, accent) => (
           <m.span
-            className={`inline-block will-change-transform ${accent ? accentClassName : ""}`}
+            className={`inline-block ${accent ? accentClassName : ""}`}
             variants={{ hidden: { y: "150%", rotate: 4 }, show: { y: "0%", rotate: 0, transition: { duration: 1, ease: EASE } } }}
           >
             {word}

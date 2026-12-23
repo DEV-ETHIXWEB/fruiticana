@@ -1,6 +1,7 @@
 "use client";
 
-import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { m, useScroll, useTransform } from "motion/react";
+import { useReducedMotion } from "@/components/motion/useStill";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -149,7 +150,7 @@ export function HeroVideo({ desktopPoster, mobilePoster, alt }: { desktopPoster:
         <button
           type="button"
           onClick={toggle}
-          className="absolute top-[5.75rem] right-5 z-10 grid size-10 md:top-auto md:bottom-5 place-items-center rounded-full btn-glass btn-glass-dark text-cream sm:right-8 lg:right-12"
+          className="absolute top-[5.75rem] right-5 z-10 grid size-10 md:top-auto md:bottom-24 place-items-center rounded-full btn-glass btn-glass-dark text-cream sm:right-8 lg:right-12"
           aria-label={playing ? t.home.heroPause : t.home.heroPlay}
         >
           {playing ? (

@@ -30,7 +30,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   for (route of routes) {
     await page.goto(base + route, { waitUntil: "networkidle" });
     await page.evaluate(async () => {
-      for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.7) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 100)); }
+      for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.7) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 100)); }
     });
     await page.waitForTimeout(800);
     const r = await page.evaluate(() => ({

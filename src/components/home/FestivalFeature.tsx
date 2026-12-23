@@ -126,8 +126,8 @@ export async function FestivalFeature({ promo, daysLeft }: { promo: Promo; daysL
     <section aria-label={promo.kicker} className="container-x pt-[clamp(1.5rem,5svh,4.5rem)] max-sm:pt-10">
       <div className={`grain relative isolate overflow-hidden rounded-[var(--radius-card)] ${theme.bg} text-cream shadow-[0_40px_100px_-50px_rgb(21_10_28/0.9)]`}>
         {/* light */}
-        <div aria-hidden className="pointer-events-none absolute -right-24 -bottom-40 -z-10 size-[42rem] rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${theme.glowA}, transparent 62%)` }} />
-        <div aria-hidden className="pointer-events-none absolute -top-48 -left-40 -z-10 size-[36rem] rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${theme.glowB}, transparent 65%)` }} />
+        <div aria-hidden className="pointer-events-none absolute -right-24 -bottom-40 -z-10 size-[42rem] rounded-full" style={{ background: `radial-gradient(circle, ${theme.glowA}, transparent 62%)` }} />
+        <div aria-hidden className="pointer-events-none absolute -top-48 -left-40 -z-10 size-[36rem] rounded-full" style={{ background: `radial-gradient(circle, ${theme.glowB}, transparent 65%)` }} />
         <Lights />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           {EMBERS.map((e, i) => (

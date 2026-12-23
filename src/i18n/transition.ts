@@ -23,6 +23,7 @@
  * entirely by data-lang-switch on <html> and the CSS in globals.css, which is what lets a
  * small inline script raise it before hydration.
  */
+import { prefersStill } from "@/lib/a11y";
 import { SWITCH_KEY, type Locale } from "./config";
 
 /** Shortest time the loader stays up, counted from the click: one half turn of the coin
@@ -50,7 +51,7 @@ const clearAttrs = (root: HTMLElement) => {
 export function startLangSwitch(target: Locale) {
   const root = document.documentElement;
   if (root.dataset.langSwitch) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (prefersStill()) return;
   root.style.setProperty("--lang-el", "0ms");
   root.dataset.langTo = target;
   root.dataset.langSwitch = "out";
@@ -81,7 +82,7 @@ var r=document.documentElement,D=document,shut=0;
 var clear=function(){r.removeAttribute("data-lang-switch");r.removeAttribute("data-lang-to");r.style.removeProperty("--lang-el")};
 addEventListener("pageshow",function(e){if(e.persisted)clear()});
 addEventListener("pagereveal",function(e){var v=e.viewTransition;if(!v||!r.hasAttribute("data-lang-switch"))return;v.ready&&v.ready.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){});v.skipTransition()});
-if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+if(matchMedia("(prefers-reduced-motion: reduce)").matches||r.hasAttribute("data-a11y-motion"))return;
 var note=function(){try{var s=sessionStorage.getItem(${KEY});if(!s)return null;sessionStorage.removeItem(${KEY});var d=JSON.parse(s);return d&&d.to===location.pathname+location.search?d:null}catch(e){return null}};
 var spot=function(p){if(!p)return;var go=function(){var m=D.querySelector("main"),h=D.documentElement,el=m&&m.children[p.i],y;if(el){var b=el.getBoundingClientRect();y=b.top+scrollY+p.frac*b.height-80}else y=p.ratio*(h.scrollHeight-innerHeight);scrollTo({top:Math.max(0,y),behavior:"instant"})};if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go,{once:true});else go()};
 var finish=function(){if(shut||r.getAttribute("data-lang-switch")!=="in")return;shut=1;r.setAttribute("data-lang-switch","done");setTimeout(clear,${EXIT_MS})};

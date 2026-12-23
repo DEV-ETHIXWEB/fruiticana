@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, m, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react";
+import { useReducedMotion } from "@/components/motion/useStill";
 import Link from "@/i18n/Link";
 import { stripLocale } from "@/i18n/config";
 import { LanguageSwitcher } from "@/i18n/LanguageSwitcher";
@@ -59,7 +60,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
    */
   useEffect(() => {
     document.documentElement.style.overflow = mobile ? "hidden" : "";
-    const behind = document.querySelectorAll<HTMLElement>("main, footer, nav[data-lang-rail], a[data-skip-link]");
+    const behind = document.querySelectorAll<HTMLElement>("main, footer, nav[data-lang-rail], [data-widget-dock], a[data-skip-link]");
     behind.forEach((el) => (el.inert = mobile));
     return () => {
       document.documentElement.style.overflow = "";
@@ -133,11 +134,11 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
               <Logo
                 tone="color"
                 preload
-                className={`transition-[width] duration-500 ${scrolled ? "w-[min(172px,44vw)] max-[380px]:w-[39vw] lg:w-[190px]" : "w-[min(196px,44vw)] max-[380px]:w-[39vw] lg:w-[244px] xl:max-2xl:w-[210px]"}`}
+                className={`nav-logo transition-[width] duration-500 ${scrolled ? "w-[min(172px,44vw)] max-[380px]:w-[39vw] lg:w-[190px]" : "w-[min(196px,44vw)] max-[380px]:w-[39vw] lg:w-[244px] xl:max-2xl:w-[210px]"}`}
               />
             </Link>
 
-            <nav aria-label={t.header.primaryNav} className="hidden xl:block">
+            <nav aria-label={t.header.primaryNav} data-nav-wide className="hidden xl:block">
               <ul className="flex items-center gap-0.5">
                 {items.map((item) => {
                   const children = "children" in item ? item.children : undefined;
@@ -213,6 +214,7 @@ export function Header({ announcement, phone }: { announcement?: { text: string;
               </Link>
               <button
                 ref={toggleRef}
+                data-nav-toggle
                 type="button"
                 className={`relative grid size-11 place-items-center rounded-full bg-forest text-cream transition-colors xl:hidden`}
                 aria-label={mobile ? t.header.closeMenu : t.header.openMenu}

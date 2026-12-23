@@ -17,14 +17,16 @@ if (process.env.QA_LANG === "pa") routes = [...new Set(routes.map((r) => (r.star
 
 const browser = await chromium.launch();
 let total = 0;
-for (const [width, height] of viewports) {
+// viewports side by side, each split in two, so the whole site takes minutes rather than an hour
+await Promise.all(viewports.flatMap((v) => [0, 1].map(async (half) => {
+  const [width, height] = v;
   const page = await browser.newPage({ viewport: { width, height } });
-  for (const route of routes) {
+  for (const route of routes.filter((_, i) => i % 2 === half)) {
     await page.goto(base + route, { waitUntil: "networkidle" });
     // scroll through so every in-view reveal plays, then let the animations settle
     await page.evaluate(async () => {
-      for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.6) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
-      scrollTo(0, 0);
+      for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.6) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 120)); }
+      scrollTo({ top: 0, behavior: "instant" });
     });
     await page.waitForTimeout(1800);
     const issues = await page.evaluate(() => {
@@ -129,6 +131,6 @@ for (const [width, height] of viewports) {
     total += uniq.length;
   }
   await page.close();
-}
+})));
 await browser.close();
 console.log(`\nTOTAL: ${total}`);

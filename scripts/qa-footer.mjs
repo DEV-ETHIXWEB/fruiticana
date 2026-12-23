@@ -13,7 +13,7 @@ for (const width of [1440, 1280, 768, 390]) {
   page.on("pageerror", (e) => errs.push(e.message));
   page.on("console", (m) => m.type() === "error" && errs.push(m.text().slice(0, 200)));
   await page.goto(base + "/", { waitUntil: "networkidle" });
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await page.waitForTimeout(800);
   const footer = page.locator("footer");
   await footer.screenshot({ path: `${out}/footer-${width}.png` });

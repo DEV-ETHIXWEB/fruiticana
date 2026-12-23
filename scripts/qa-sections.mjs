@@ -28,11 +28,11 @@ for (const [width, height] of viewports) {
   await page.waitForTimeout(600);
   const H = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < H; y += 400) {
-    await page.evaluate((yy) => window.scrollTo(0, yy), y);
+    await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: "instant" }), y);
     await page.waitForTimeout(110);
   }
   await page.waitForTimeout(1400);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(400);
 
   const report = await page.evaluate(() => {
@@ -109,7 +109,7 @@ for (const [width, height] of viewports) {
           if (ox > 4 && oy > 4 && !covers) {
             // Ask the browser what actually paints on top in the overlap area
             const cy = Math.max(r.top, frame.top) + oy / 2;
-            if (cy < 0 || cy > innerHeight) el.scrollIntoView({ block: "center" });
+            if (cy < 0 || cy > innerHeight) el.scrollIntoView({ block: "center", behavior: "instant" });
             const rr = el.getBoundingClientRect(), fr = (img.closest("a,figure,[class*=absolute]") ?? img).getBoundingClientRect();
             const px = Math.max(rr.left, fr.left) + ox / 2, py = Math.max(rr.top, fr.top) + oy / 2;
             const top = document.elementFromPoint(px, py);

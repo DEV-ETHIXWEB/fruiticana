@@ -2,7 +2,7 @@
 
 The rebuild of [fruiticana.com](https://www.fruiticana.com): 25 South Asian grocery stores across BC and Alberta, since 1994.
 
-Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Motion · Lenis · MapLibre · Sanity (headless CMS)
+Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Motion · MapLibre · Sanity (headless CMS)
 
 ## Quick start
 
@@ -30,6 +30,8 @@ The site runs with **no configuration**: every page, store, flyer and image from
 | `node scripts/qa-vitals.mjs` | Core Web Vitals (LCP, CLS, TBT) and bytes downloaded per page, desktop and a 4x-throttled phone, against the "good" thresholds |
 | `node scripts/qa-flows.mjs` | The shopper journeys end to end: contact form validation, store locator filters and postal codes, language switch both ways, flyer reader |
 | `node scripts/qa-a11y.mjs` | Reduced motion is honoured, the mobile menu keeps focus off the page behind it, the flyer reader traps focus and releases the scroll |
+| `node scripts/qa-widgets.mjs` | Accessibility panel (every setting, reload, reset, largest text at 5 widths without sideways scroll), website assistant, native scroll speed |
+| `npx tsx scripts/qa-assistant.mts` | The assistant's answers: 75 real questions in English, romanised Punjabi and Gurmukhi against the topic or store expected |
 | `node scripts/qa-storage.mjs` | Every page still works where `localStorage` / `sessionStorage` throw (cookies blocked, in-app browsers, Safari private) |
 
 QA scripts use Playwright (`npx playwright install chromium` once).
@@ -96,6 +98,10 @@ Festival feature (Diwali giveaway, Vaisakhi, mango season): Studio → Festival 
 - Hero film downloads only after the page has loaded and gone idle (`HeroVideo.tsx`), so on slow phones it never competes with the poster image (the LCP).
 - Brand colours (client feedback, Dec 2026): every green is the logo's own green (`--color-leaf: #007034`, with `forest` / `forest-deep` as deeper shades of the same hue), and the header and footer use the weekly flyer's yellow (`--color-flyer: #fcee05`). Both are tokens in `globals.css`. Indican's own palette is still to come from the client (Rajan); it will apply to `/indican` only.
 - Weekly flyer (`/flyers`, `FlyerViewer.tsx`): the flyer fills the full content width and reads top to bottom like the printed page, with the region tabs and Full screen / Save in a sticky bar. Full screen opens a reader that starts at "fit to width" (scroll down the page), with "Whole page", zoom buttons, + / - / 0, Ctrl or Cmd + scroll and trackpad pinch, two-finger pinch and double tap on phones, mouse drag to move, Esc to close. It shows the original image file, unresized, so the small print stays sharp.
+- Help buttons on every page (`src/components/widgets/WidgetDock.tsx`): accessibility options bottom left, website assistant bottom right. Each panel's code downloads only when first opened.
+  - Accessibility panel: text size, high contrast, highlighted links, readable font, text spacing, stop motion, big cursor, reading guide, read aloud (offered only where the device has a voice for the page's language). Settings are `data-a11y-*` attributes on `<html>` styled at the end of `globals.css`, saved on the visitor's device (`src/lib/a11y.ts`). In components use `useReducedMotion` from `components/motion/useStill.ts`, never Motion's own, so "Stop motion" is respected.
+  - Assistant: no AI service or account. `assistant.ts` matches a question to a topic or to stores from `/api/stores` and answers only with what the site knows; anything else gets "I don't have an answer" and a way to reach a person. Add phrases in `WORDS`, answers in the dictionaries, then run `npx tsx scripts/qa-assistant.mts`. Only the topic of an answer is counted in analytics, never what was typed.
+- Scrolling is the browser's own, with no smooth-scroll library: one delayed every wheel notch by up to 0.7s.
 - Homepage quick tabs (`QuickRail.tsx`): "Weekly Specials" and "Store Locations" tabs on the left edge slide in once the visitor scrolls past the hero and slide away over the footer. Sized to the page gutter like the language tab; `qa-rail.mjs` checks both. Clicks are tracked as "Quick tab".
 - Store locator: "Our stores, city by city" shows how many stores each city has (grouped by province, busiest first). It is built from the store list, so a new city (Langley, say) appears as soon as its first store is added in the Studio.
 - House style: no em or en dashes in copy, code or comments.

@@ -10,9 +10,11 @@ const routes = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]
 const viewports = [[1440, 900], [1280, 800], [768, 1024], [390, 844]];
 const browser = await chromium.launch();
 let total = 0;
-for (const [width, height] of viewports) {
+// viewports side by side, each split in two, so the whole site takes minutes rather than an hour
+await Promise.all(viewports.flatMap((v) => [0, 1].map(async (half) => {
+  const [width, height] = v;
   const page = await browser.newPage({ viewport: { width, height } });
-  for (const route of routes) {
+  for (const route of routes.filter((_, i) => i % 2 === half)) {
     await page.goto(base + route, { waitUntil: "networkidle" });
     const hits = await page.evaluate(async () => {
       const langRail = [...document.querySelectorAll("nav[data-qa-i18n-skip]")].find((n) => getComputedStyle(n).position === "fixed");
@@ -33,7 +35,7 @@ for (const [width, height] of viewports) {
         return { left, top, right, bottom };
       };
       for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.5) {
-        scrollTo(0, y);
+        scrollTo({ top: y, behavior: "instant" });
         await new Promise((r) => setTimeout(r, quickRail ? 650 : 90)); // the quick tabs slide in over 0.5s
         for (const rail of rails) {
         if (rail.inert) continue; // hidden (quick tabs before the hero is passed / over the footer)
@@ -76,6 +78,6 @@ for (const [width, height] of viewports) {
     total += hits.length;
   }
   await page.close();
-}
+})));
 await browser.close();
 console.log(`\n${routes.length} pages x ${viewports.length} viewports: ${total} overlaps`);

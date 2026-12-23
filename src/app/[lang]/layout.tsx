@@ -7,6 +7,7 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 import { LanguageLoader } from "@/i18n/LanguageLoader";
 import { langSwitchBoot } from "@/i18n/transition";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { a11yBoot } from "@/lib/a11y";
 import { SITE_URL } from "@/lib/site";
 import { SiteShell } from "./SiteShell";
 import { TrackClicks } from "@/components/analytics/TrackClicks";
@@ -60,8 +61,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     // the language ring marks <html> before React arrives (transition.ts), which is a
     // difference from the server HTML by design
-    <html lang={htmlLang[lang]} className={fontVariables} suppressHydrationWarning>
+    <html lang={htmlLang[lang]} className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
+        {/* The reader's accessibility settings, back in place before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: a11yBoot }} />
         {/* First in the body, so the language ring is part of the first frame: on the way
             into the other language it has to be up before anything else is painted (a
             streamed page can paint before the end of the body arrives). */}

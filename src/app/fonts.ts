@@ -1,4 +1,4 @@
-import { Fraunces, Instrument_Sans, Noto_Sans_Gurmukhi, Noto_Serif_Gurmukhi } from "next/font/google";
+import { Atkinson_Hyperlegible, Fraunces, Instrument_Sans, Noto_Sans_Gurmukhi, Noto_Serif_Gurmukhi } from "next/font/google";
 
 /*
  * Fonts are self-hosted by next/font (no Google request, no layout shift:
@@ -45,4 +45,15 @@ const notoSansGurmukhi = Noto_Sans_Gurmukhi({
   preload: false,
 });
 
-export const fontVariables = [fraunces.variable, instrument.variable, notoSerifGurmukhi.variable, notoSansGurmukhi.variable].join(" ");
+/* The accessibility panel's "Readable font": drawn by the Braille Institute so similar letters
+   (I l 1, O 0) are easy to tell apart. Downloaded only when a reader switches it on. */
+const atkinson = Atkinson_Hyperlegible({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal"],
+  variable: "--font-atkinson",
+  display: "swap",
+  preload: false,
+});
+
+export const fontVariables = [atkinson.variable, fraunces.variable, instrument.variable, notoSerifGurmukhi.variable, notoSansGurmukhi.variable].join(" ");

@@ -18,11 +18,11 @@ for (const r of routes) {
   // Scroll through so lazy images load and in-view reveals fire, then settle.
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < total; y += 450) {
-    await page.evaluate((yy) => window.scrollTo(0, yy), y);
+    await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: "instant" }), y);
     await page.waitForTimeout(140);
   }
   await page.waitForTimeout(1500);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(500);
   // hide fixed header so it doesn't repeat over content in full-page captures
   await page.addStyleTag({ content: "header.fixed{position:absolute!important}" });

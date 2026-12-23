@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersStill } from "@/lib/a11y";
 import { useRef, type ComponentProps } from "react";
 import Link from "@/i18n/Link";
 
@@ -19,7 +20,7 @@ export function DepthCard({ className = "", children, ...rest }: ComponentProps<
 
   const onPointerMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
     if (e.pointerType !== "mouse" || !el.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersStill()) return;
     const { left, top, width, height } = el.current.getBoundingClientRect();
     const x = (e.clientX - left) / width;
     const y = (e.clientY - top) / height;

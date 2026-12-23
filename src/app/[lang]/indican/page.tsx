@@ -51,8 +51,8 @@ export default async function IndicanPage() {
       {/* The range: a soft, warm band in the site's paper tone (the client asked for something
           gentler than the full logo-red band it used to be); red stays an accent, as in the logo. */}
       <section className="grain relative isolate overflow-hidden bg-paper py-16 sm:py-24 lg:py-32">
-        <div aria-hidden className="pointer-events-none absolute -top-48 -right-40 -z-10 size-[40rem] rounded-full bg-[radial-gradient(circle,rgb(246_210_28/0.28),transparent_65%)] blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-40 -z-10 size-[36rem] rounded-full bg-[radial-gradient(circle,rgb(0_112_52/0.10),transparent_65%)] blur-2xl" />
+        <div aria-hidden className="pointer-events-none absolute -top-48 -right-40 -z-10 size-[40rem] rounded-full bg-[radial-gradient(circle,rgb(246_210_28/0.28),transparent_65%)]" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-40 -z-10 size-[36rem] rounded-full bg-[radial-gradient(circle,rgb(0_112_52/0.10),transparent_65%)]" />
         <div className="container-x relative z-10">
           <p className="eyebrow text-leaf">{t.pages.theRange}</p>
           <SplitHeading text={t.pages.rangeTitle} className="mt-5 max-w-3xl font-display text-headline tracking-[-0.03em] text-forest" accentClassName="italic text-chili" />

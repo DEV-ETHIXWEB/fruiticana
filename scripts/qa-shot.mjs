@@ -16,11 +16,11 @@ if (full === "1") {
   // Scroll through so in-view animations fire, then return to top.
   const h = await page.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y < h; y += 500) {
-    await page.evaluate((yy) => window.scrollTo(0, yy), y);
+    await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: "instant" }), y);
     await page.waitForTimeout(120);
   }
   await page.waitForTimeout(900);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(600);
 }
 await page.screenshot({ path: `${out}.png`, fullPage: full === "1" });

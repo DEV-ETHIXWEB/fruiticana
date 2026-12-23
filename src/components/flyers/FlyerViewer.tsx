@@ -50,7 +50,7 @@ export function FlyerViewer({ flyers }: { flyers: Flyer[] }) {
     <div className="min-w-0">
       {/* Sticky toolbar (tablets and up): sits just under the condensed header while the flyer scrolls
           by. On phones it stays in place so the flyer gets the whole screen; tapping it opens full screen. */}
-      <div className="z-20 border-b sm:sticky sm:top-[4.25rem] border-ink/[0.07] bg-cream/92 py-3 backdrop-blur-xl backdrop-saturate-150">
+      <div className="z-20 border-b sm:sticky sm:top-[4.25rem] border-ink/[0.07] bg-cream/97 py-3">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="flex min-w-0 items-center gap-4">
             {flyers.length > 1 && (
@@ -299,7 +299,6 @@ function FlyerReader({ flyer, validity, onClose }: { flyer: Flyer; validity: str
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      data-lenis-prevent
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-cream/10 px-3 py-2.5 sm:px-5">
         <div className="hidden min-w-0 sm:block">

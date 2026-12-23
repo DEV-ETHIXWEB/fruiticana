@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersStill } from "@/lib/a11y";
 import { useI18n } from "@/i18n/I18nProvider";
 import { telHref } from "@/lib/site";
 import { AnimatePresence, m } from "motion/react";
@@ -145,7 +146,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
     if (!selected) return;
     const s = stores.find((x) => x.slug === selected);
     if (s && map.current) map.current.flyTo({ center: [s.lng, s.lat], zoom: 13.5, duration: 1100, essential: true });
-    listRefs.current.get(selected)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    listRefs.current.get(selected)?.scrollIntoView({ block: "nearest", behavior: prefersStill() ? "instant" : "smooth" });
   }, [selected, stores, mapReady]);
 
   // The map lives in a hidden panel on mobile until "Map" is tapped; re-measure when it appears.
@@ -298,7 +299,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
         {/* relative: the rows carry sr-only labels, which are position:absolute. Without a
             positioned ancestor here their containing block is the page, so they escape this
             list's scrolling box and stretch the document far below the footer. */}
-        <ul className={`relative overflow-y-auto overscroll-contain lg:block ${view === "list" ? "block max-h-[70vh] lg:max-h-none" : "hidden"}`} data-lenis-prevent aria-label={t.stores.storeCount(storeResults)}>
+        <ul className={`relative overflow-y-auto overscroll-contain lg:block ${view === "list" ? "block max-h-[70vh] lg:max-h-none" : "hidden"}`} aria-label={t.stores.storeCount(storeResults)}>
           {results.length === 0 && <li className="p-8 text-center text-ink-soft">{t.stores.noResults(query)}</li>}
           {results.map(({ s, km }) => (
             <li

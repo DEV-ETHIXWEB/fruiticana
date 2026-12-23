@@ -123,17 +123,17 @@
 
 @layer utilities {
 
-  /* Paper grain, a fixed SVG noise layer so flat colour never looks digital */
+  /* Paper grain, a fixed SVG noise layer so flat colour never looks digital. No blend mode:
+     the noise is pure black, so multiply gave the same pixels at the price of an offscreen
+     compositing pass over the whole panel on every scrolled frame. */
   .grain::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
     opacity: 0.14;
-    mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
-  .grain-light::after { opacity: 0.08; mix-blend-mode: screen; }
 
   .text-outline {
     -webkit-text-stroke: 1.5px currentColor;
@@ -146,10 +146,13 @@
   .scrollbar-none::-webkit-scrollbar { display: none; }
 }
 
-/* Lenis */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
+/* Scrolling is the browser's own: the page answers the wheel, trackpad or finger at once.
+   (An inertia library ran here until Dec 2026; it eased every wheel notch over about 0.7s,
+   which read as lag.) Only jumps to an anchor glide; data-scroll-behavior on <html> keeps
+   page changes instant. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -556,3 +559,93 @@ html:not([data-lang-to]):lang(pa) .lang-loader-name [data-to="pa"] {
 @media (width >= 40rem) { .dir-fill { grid-column: span var(--s2) / span var(--s2); } }
 @media (width >= 64rem) { .dir-fill { grid-column: span var(--s3) / span var(--s3); } }
 @media (width >= 80rem) { .dir-fill { grid-column: span var(--s4) / span var(--s4); } }
+
+/* ---------------- Accessibility panel ----------------
+   Settings the reader picks in AccessibilityPanel.tsx, as attributes on <html> (lib/a11y.ts).
+   Sizes across the site are in rem, so larger text scales the whole layout with it. */
+html[data-a11y-text="1"] { font-size: 112.5%; }
+html[data-a11y-text="2"] { font-size: 125%; }
+html[data-a11y-text="3"] { font-size: 140%; }
+
+/* Enlarged or wider letters no longer fit the one-line menu: the menu button takes over on
+   anything narrower than a very wide screen, and phones give the logo a little less room. */
+@media (width < 120rem) {
+  html:is([data-a11y-text], [data-a11y-font]) [data-nav-wide] { display: none; }
+  html:is([data-a11y-text], [data-a11y-font]) [data-nav-toggle] { display: grid; }
+  html:is([data-a11y-text], [data-a11y-font]) #mobile-menu { display: flex; }
+}
+@media (width < 30rem) {
+  html[data-a11y-text] .nav-logo { width: 33vw; }
+}
+@media (width < 23.5rem) {
+  html[data-a11y-text] .nav-lang-name { display: none; }
+  html[data-a11y-text] .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-a11y-text] .stat-row > * { grid-column: auto; }
+}
+/* Button and link labels that normally stay on one line may wrap instead of leaving the screen. */
+@media (width < 48rem) {
+  html:is([data-a11y-text], [data-a11y-spacing]) :is(main, footer) :is(a, button, a *, button *) { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+  html:is([data-a11y-text], [data-a11y-spacing]) :is(main, footer) .grid > * { min-width: 0; }
+}
+
+/* High contrast: the palette's own tokens pushed apart, so every component follows. */
+html[data-a11y-contrast] {
+  --color-cream: #ffffff;
+  --color-paper: #ffffff;
+  --color-sand: #c9c9c9;
+  --color-ink: #000000;
+  --color-ink-soft: #000000;
+  --color-muted: #1f1f1f;
+  --color-leaf: #004d22;
+  --color-leaf-bright: #004d22;
+  --color-forest: #00391a;
+  --color-forest-deep: #002410;
+  --color-chili: #a80f08;
+  --color-chili-deep: #8a0a05;
+  --color-saffron: #6b2c00;
+}
+html[data-a11y-contrast] :is(input, select, textarea) { box-shadow: 0 0 0 2px #000 !important; }
+html[data-a11y-contrast] .grain::after { display: none; }
+html[data-a11y-contrast] :focus-visible { outline-width: 4px; }
+
+html[data-a11y-links] :is(main, footer) a { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px; outline: 2px solid currentColor; outline-offset: 2px; }
+
+html[data-a11y-font] {
+  --font-sans: var(--font-atkinson), var(--font-gurmukhi-sans), Verdana, sans-serif;
+  --font-display: var(--font-sans);
+}
+html[data-a11y-font] .font-display { font-weight: 700; }
+html[data-a11y-font] :is(.italic, em, i) { font-style: normal; }
+
+/* WCAG 1.4.12 text spacing. Gurmukhi keeps its letter spacing: opening it up would break
+   the line that joins the letters of a word. */
+html[data-a11y-spacing] :is(p, li, dd, dt, label, blockquote, address) { line-height: 1.9 !important; letter-spacing: 0.06em; word-spacing: 0.16em; }
+html[data-a11y-spacing] :is(p, blockquote).font-display { line-height: 1.5 !important; }
+html[data-a11y-spacing] header li { letter-spacing: normal; word-spacing: normal; }
+html[data-a11y-spacing]:lang(pa) :is(p, li, dd, dt, label, blockquote, address):not(:lang(en)) { letter-spacing: normal; }
+html[data-a11y-spacing] .prose-fr > * + * { margin-top: 2em; }
+
+html[data-a11y-motion] { scroll-behavior: auto; }
+html[data-a11y-motion] :is(*, *::before, *::after) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+html[data-a11y-motion]::view-transition-group(*),
+html[data-a11y-motion]::view-transition-old(*),
+html[data-a11y-motion]::view-transition-new(*) { animation: none !important; }
+html[data-a11y-motion] .lang-loader { display: none; }
+
+html[data-a11y-cursor],
+html[data-a11y-cursor] * { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24'><path d='M4 2v18l5-4.6 3.2 7 3-1.4-3.2-6.8H19z' fill='black' stroke='white' stroke-width='1.6'/></svg>") 7 4, auto !important; }
+html[data-a11y-cursor] :is(a, button, select, summary, label, [role="button"]),
+html[data-a11y-cursor] :is(a, button, summary, label, [role="button"]) * { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24'><path d='M4 2v18l5-4.6 3.2 7 3-1.4-3.2-6.8H19z' fill='%23e2231a' stroke='white' stroke-width='1.6'/></svg>") 7 4, pointer !important; }
+
+/* Help panels (components/widgets): rise in from their button; opacity and transform only. */
+.widget-panel[hidden] { display: none; }
+.widget-panel { animation: widget-in 0.35s var(--ease-out-expo); }
+.widget-message { animation: widget-in 0.3s var(--ease-out-expo); }
+.widget-dot { animation: widget-dot 0.9s ease-in-out infinite; }
+@keyframes widget-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes widget-dot { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }

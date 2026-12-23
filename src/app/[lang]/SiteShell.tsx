@@ -1,6 +1,6 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { WidgetDock } from "@/components/widgets/WidgetDock";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { LanguageRail } from "@/i18n/LanguageRail";
 import { getLocale } from "@/i18n/server";
@@ -13,11 +13,11 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <JsonLd data={[organizationLd(settings), websiteLd(await getLocale())]} />
-      <SmoothScroll />
       <Header announcement={settings.announcement} phone={settings.phone} />
       <main id="main">{children}</main>
       <Footer settings={settings} stores={stores} />
       <LanguageRail />
+      <WidgetDock contact={{ phone: settings.phone, email: settings.email, founded: settings.founded, delivery: settings.deliveryLinks ?? [] }} />
     </>
   );
 }

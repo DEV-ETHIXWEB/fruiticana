@@ -1,7 +1,8 @@
 "use client";
 
 import { useI18n } from "@/i18n/I18nProvider";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
+import { useReducedMotion } from "@/components/motion/useStill";
 import Image from "next/image";
 import Link from "@/i18n/Link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -61,8 +62,8 @@ export function CampaignRail({ items }: { items: CampaignBanner[] }) {
 
   return (
     <section aria-roledescription="carousel" aria-label={t.home.campaignsLabel} className="container-x py-[clamp(3rem,8svh,5rem)] max-sm:py-12 max-[380px]:py-10!">
-      <div className="mb-6 flex items-end justify-between gap-6">
-        <div>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0 flex-1 basis-44">
           <p className="eyebrow text-chili-deep">{t.home.campaignsEyebrow}</p>
           <h2 className="mt-3 font-display text-title text-forest">{t.home.campaignsTitle}</h2>
         </div>

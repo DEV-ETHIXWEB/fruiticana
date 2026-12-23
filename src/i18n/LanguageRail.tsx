@@ -74,7 +74,7 @@ export function LanguageRail() {
       <div className="min-[1400px]:hidden">
         <SlimTab target={options.find((o) => o.lang !== lang)!} />
       </div>
-      <div className="relative hidden w-[3.75rem] flex-col gap-1 rounded-l-2xl border border-r-0 border-cream/30 bg-forest/95 p-1.5 shadow-[0_10px_30px_-8px_rgba(9,40,26,0.55)] backdrop-blur-sm min-[1400px]:flex">
+      <div className="relative hidden w-[3.75rem] flex-col gap-1 rounded-l-2xl border border-r-0 border-cream/30 bg-forest/95 p-1.5 shadow-[0_10px_30px_-8px_rgba(9,40,26,0.55)] min-[1400px]:flex">
         <span
           aria-hidden
           className="lang-pill absolute inset-x-1.5 top-1.5 h-11 rounded-xl bg-turmeric shadow-[inset_0_-2px_0_rgba(0,0,0,0.12),0_4px_12px_-4px_rgba(246,210,28,0.6)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"

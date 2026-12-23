@@ -161,7 +161,7 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
       </div>
 
       <div className="relative z-10 border-t border-ink/15">
-        <div className="container-x flex flex-col gap-3 py-5 text-[0.78rem] text-ink/75 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-x flex flex-col gap-3 pt-5 pb-24 text-[0.78rem] text-ink/75 sm:flex-row sm:items-center sm:justify-between">
           <p>
             {t.footer.rights(new Date().getFullYear())} <span className="ml-1 inline-block font-display whitespace-nowrap text-forest italic">{t.footer.slogan}</span>
           </p>

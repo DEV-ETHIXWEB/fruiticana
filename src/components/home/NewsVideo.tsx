@@ -1,7 +1,8 @@
 "use client";
 
 import { useI18n } from "@/i18n/I18nProvider";
-import { useInView, useReducedMotion } from "motion/react";
+import { useInView } from "motion/react";
+import { useReducedMotion } from "@/components/motion/useStill";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
