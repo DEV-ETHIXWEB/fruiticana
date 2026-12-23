@@ -642,6 +642,15 @@ html[data-a11y-cursor] * { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http
 html[data-a11y-cursor] :is(a, button, select, summary, label, [role="button"]),
 html[data-a11y-cursor] :is(a, button, summary, label, [role="button"]) * { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24'><path d='M4 2v18l5-4.6 3.2 7 3-1.4-3.2-6.8H19z' fill='%23e2231a' stroke='white' stroke-width='1.6'/></svg>") 7 4, pointer !important; }
 
+/* Gurmukhi letters take a phone about twice as long to lay out as Latin ones, and a long page
+   did all of it before showing anything. Sections further down the homepage, and the footer,
+   are laid out as they come near the screen instead; `auto` then remembers their real height. */
+@media (width < 48rem) {
+  html:lang(pa) main:has(> [data-qa-rail="quick"]) > section:nth-of-type(n + 3),
+  html:lang(pa) footer { content-visibility: auto; contain-intrinsic-size: auto 620px; }
+  html:lang(pa) footer { contain-intrinsic-size: auto 1300px; }
+}
+
 /* Help panels (components/widgets): rise in from their button; opacity and transform only. */
 .widget-panel[hidden] { display: none; }
 .widget-panel { animation: widget-in 0.35s var(--ease-out-expo); }

@@ -83,6 +83,11 @@ export function AssistantPanel({ open, onClose, contact }: { open: boolean; onCl
       const reply = answer(question, { t, lang, stores, contact, now: new Date() });
       if (!reply.postal) return reply;
       const res = await fetch(`/api/geocode?postal=${encodeURIComponent(reply.postal)}`).catch(() => null);
+      if (!res?.ok) {
+        // not every postal code is in the lookup: stores sharing its first half are close by
+        const area = answer(reply.postal.slice(0, 3), { t, lang, stores, contact, now: new Date() });
+        if (area.stores) return area;
+      }
       if (!res?.ok) return { topic: "postal", text: a.postalFailed, chips: [{ label: a.chips.useLocation, action: "locate" }] };
       const at = (await res.json()) as { lat: number; lng: number; label: string };
       return { topic: "postal", text: a.nearest(at.label), stores: nearestTo(at, stores) };

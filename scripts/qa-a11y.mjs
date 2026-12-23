@@ -3,10 +3,10 @@
 // The CSS rule in globals.css reaches CSS animations only, and Motion's reducedMotion="user"
 // holds transforms and size but not clip-path, so both need checking on the running page.
 // Usage: node scripts/qa-a11y.mjs   Env: QA_BASE (default http://localhost:4318)
-import { chromium } from "playwright";
+import * as playwright from "playwright";
 
 const base = process.env.QA_BASE || "http://localhost:4318";
-const browser = await chromium.launch();
+const browser = await playwright[process.env.QA_BROWSER || "chromium"].launch({ executablePath: process.env.QA_BROWSER_PATH });
 const problems = [];
 
 /* 1. Reduced motion: the mobile menu must appear, not sweep across the screen. */

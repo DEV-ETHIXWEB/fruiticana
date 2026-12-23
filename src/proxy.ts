@@ -11,7 +11,9 @@ import { LANG_COOKIE, punjabiLive } from "@/i18n/config";
  *    English link someone shares always opens in English.
  */
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { search } = request.nextUrl;
+  // "//other-site.com" would be read as another website's address in a redirect
+  const pathname = request.nextUrl.pathname.replace(/[/\\]{2,}/g, "/");
 
   // Mixed-case addresses (typed from a print ad or a radio spot) go to the one real, lower-case URL.
   if (/[A-Z]/.test(pathname)) return NextResponse.redirect(new URL(`${pathname.toLowerCase()}${search}`, request.url), 308);

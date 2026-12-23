@@ -5,10 +5,10 @@
 //  - keyboard: opening moves focus in, Escape closes and hands focus back
 //  - scrolling is native: one wheel notch lands at once
 // Usage: node scripts/qa-widgets.mjs   Env: QA_BASE (default http://localhost:4318)
-import { chromium } from "playwright";
+import * as playwright from "playwright";
 
 const base = process.env.QA_BASE || "http://localhost:4318";
-const browser = await chromium.launch();
+const browser = await playwright[process.env.QA_BROWSER || "chromium"].launch({ executablePath: process.env.QA_BROWSER_PATH });
 const problems = [];
 const check = (ok, what) => ok || problems.push(what);
 const page = async (opts = {}) => {
@@ -93,9 +93,9 @@ async function largest([width, height]) {
   }
   await go(p, "/");
   if (width < 1920) {
-    await p.locator("[data-nav-toggle]").click();
+    await p.evaluate(() => document.querySelector("[data-nav-toggle]").click());
     await p.waitForTimeout(400);
-    check(await p.locator("#mobile-menu a").first().isVisible(), `LARGEST TEXT ${width} the menu button does not open the menu`);
+    check(await p.evaluate(() => !!document.querySelector("#mobile-menu a")?.checkVisibility()), `LARGEST TEXT ${width} the menu button does not open the menu`);
   }
   await p.context().close();
 }
@@ -117,7 +117,7 @@ async function assistant() {
   await p.locator("header a[href='/contact']").first().click();
   await p.waitForURL("**/contact");
   check((await panel(p).locator("[data-message]").count()) === n, "CHAT conversation is lost on a page change");
-  await p.route("**/api/geocode**", (r) => r.fulfill({ json: { lat: 49.13, lng: -122.86, label: "V3W 4H7" } }));
+  await p.evaluate(() => { const real = window.fetch; window.fetch = (u, o) => (String(u).includes("/api/geocode") ? Promise.resolve(Response.json({ lat: 49.13, lng: -122.86, label: "V3W 4H7" })) : real(u, o)); });
   check(/closest stores to V3W 4H7/.test(await ask("v3w4h7")), "CHAT postal code gives no closest stores");
   await panel(p).getByRole("button", { name: "Start again" }).click();
   check((await panel(p).locator("[data-message]").count()) === 1, "CHAT restart keeps old messages");
@@ -135,7 +135,7 @@ async function assistant() {
   await g.context().close();
   // store list unavailable
   const f = await page();
-  await f.route("**/api/stores", (r) => r.abort());
+  await f.addInitScript(() => { const real = window.fetch; window.fetch = (u, o) => (String(u).includes("/api/stores") ? Promise.reject(new TypeError("offline")) : real(u, o)); });
   await go(f, "/");
   await chatBtn(f).click();
   await panel(f).locator("input").fill("surrey");

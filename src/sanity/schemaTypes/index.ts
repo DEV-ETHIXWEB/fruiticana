@@ -341,7 +341,7 @@ export const submission = defineType({
   type: "document",
   readOnly: true,
   fields: [
-    ...["kind", "subject", "name", "email", "phone", "store", "topic", "region", "eventDate", "guests", "position", "interest", "language", "resumeUrl", "submittedAt"].map((name) => defineField({ name, type: "string" as const })),
+    ...["kind", "subject", "name", "email", "phone", "store", "topic", "region", "eventDate", "guests", "position", "interest", "language", "resume", "submittedAt"].map((name) => defineField({ name, type: "string" as const })),
     defineField({ name: "message", type: "text" }),
   ],
   orderings: [{ title: "Newest", name: "submittedAt", by: [{ field: "submittedAt", direction: "desc" }] }],

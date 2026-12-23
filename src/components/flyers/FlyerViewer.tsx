@@ -272,15 +272,12 @@ function FlyerReader({ flyer, validity, onClose }: { flyer: Flyer; validity: str
         // already fits, and counting it let shift+Tab walk straight out of the reader.
         const items = dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], [tabindex='0']");
         if (!items?.length) return;
-        const first = items[0];
-        const last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+        // Every step is made here, not just the wrap at the ends: Safari skips buttons when
+        // tabbing by default, which would drop focus onto the page behind.
+        e.preventDefault();
+        const at = [...items].indexOf(document.activeElement as HTMLElement);
+        const next = at < 0 ? (e.shiftKey ? items.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+        items[next].focus();
       }
     };
     window.addEventListener("keydown", onKey);

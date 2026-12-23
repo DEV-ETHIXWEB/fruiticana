@@ -2,10 +2,10 @@
 // locator's filters and searches, the language switch, and the full-screen flyer reader.
 // Deliberately rough on them (double submits, rapid filter clicks) to shake out races.
 // Usage: node scripts/qa-flows.mjs   Env: QA_BASE (default http://localhost:4318)
-import { chromium } from "playwright";
+import * as playwright from "playwright";
 
 const base = process.env.QA_BASE || "http://localhost:4318";
-const browser = await chromium.launch();
+const browser = await playwright[process.env.QA_BROWSER || "chromium"].launch({ executablePath: process.env.QA_BROWSER_PATH });
 const problems = [];
 const check = (ok, message) => !ok && problems.push(message);
 

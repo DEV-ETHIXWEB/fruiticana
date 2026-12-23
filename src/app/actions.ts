@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { createClient } from "next-sanity";
 import { z } from "zod";
@@ -7,6 +8,7 @@ import { apiVersion, dataset, isSanityConfigured, projectId } from "@/sanity/env
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getSettings } from "@/lib/content";
+import { clientIp, tooMany } from "@/lib/throttle";
 
 export type FormState = { status: "idle" | "success" | "error"; message?: string; fieldErrors?: Record<string, string> };
 
@@ -50,7 +52,12 @@ async function subscribeMailchimp(formUrl: string, email: string, tag?: string) 
 
 type Attachment = { filename: string; content: Buffer; type: string };
 
-async function deliver(kind: "contact" | "newsletter" | "application", subject: string, fields: Record<string, string | undefined>, attachment?: Attachment) {
+/** One line, no control characters: a pasted line break must not reach an e-mail subject or fake another field. */
+const oneLine = (s: string) => s.replace(/[\p{Cc}\u2028\u2029]+/gu, " ").trim();
+
+async function deliver(kind: "contact" | "newsletter" | "application", rawSubject: string, rawFields: Record<string, string | undefined>, attachment?: Attachment) {
+  const subject = oneLine(rawSubject);
+  const fields = Object.fromEntries(Object.entries(rawFields).map(([k, v]) => [k, v && k !== "message" ? oneLine(v) : v]));
   const tasks: Promise<unknown>[] = [];
   // Job applications go to the hiring inbox when one is set (JOBS_TO_EMAIL), else to the usual one.
   const to = (kind === "application" && process.env.JOBS_TO_EMAIL) || process.env.CONTACT_TO_EMAIL;
@@ -84,18 +91,15 @@ async function deliver(kind: "contact" | "newsletter" | "application", subject: 
   }
 
   if (writeClient) {
-    const client = writeClient;
-    tasks.push(
-      (async () => {
-        // the résumé is kept as a private-by-obscurity file asset, linked from the submission
-        const resumeUrl = attachment
-          ? (await client.assets.upload("file", attachment.content, { filename: attachment.filename, contentType: attachment.type })).url
-          : undefined;
-        await client.create({ _type: "submission", kind, subject, ...fields, resumeUrl, submittedAt: new Date().toISOString() });
-      })(),
-    );
+    // The website reads Sanity without a token, so its dataset is public: anyone can query a
+    // document with a plain id. An id with a dot in it is only ever returned to signed-in
+    // editors, which is what keeps customers' details private. Never drop the prefix.
+    // A résumé is not stored at all (files in Sanity are public by address): it goes by e-mail.
+    tasks.push(writeClient.create({ _id: `submission.${randomUUID()}`, _type: "submission", kind, subject, ...fields, resume: attachment && "Attached to the e-mail", submittedAt: new Date().toISOString() }));
   }
 
+  // without e-mail a résumé would be lost, so say so rather than "sent"
+  if (attachment && !(process.env.RESEND_API_KEY && to) && process.env.NODE_ENV === "production") throw new Error("Applications need RESEND_API_KEY");
   if (tasks.length === 0) {
     if (process.env.NODE_ENV === "production") throw new Error("No delivery channel configured");
     console.info(`[forms] (dev, not delivered) ${kind}:`, fields, attachment ? `+ ${attachment.filename} (${attachment.content.length} bytes)` : "");
@@ -104,35 +108,14 @@ async function deliver(kind: "contact" | "newsletter" | "application", subject: 
   await Promise.all(tasks);
 }
 
-/* Lightweight bot defence: honeypot + minimum fill time + per-IP throttle. */
-const WINDOW_MS = 10 * 60_000;
-/** Addresses kept at once. A long-lived server instance would otherwise hold one entry per
- *  address it has ever seen, which over days is a slow leak. */
-const MAX_TRACKED = 5000;
-const recent = new Map<string, number[]>();
-
-/** Drop addresses whose last attempt is older than the window, so the map stays bounded. */
-function sweep(now: number) {
-  for (const [ip, hits] of recent) if (now - hits[hits.length - 1] >= WINDOW_MS) recent.delete(ip);
-  // Still oversized (an attack from many addresses): drop the oldest entries, which are
-  // first in insertion order. Throttling is best-effort; memory is not.
-  if (recent.size > MAX_TRACKED) for (const ip of [...recent.keys()].slice(0, recent.size - MAX_TRACKED)) recent.delete(ip);
-}
-
-async function isSpam(form: FormData) {
+/* Lightweight bot defence: honeypot + minimum fill time. A bot is told "sent" and learns nothing. */
+function isBot(form: FormData) {
   if (String(form.get("company_website") ?? "").length > 0) return true;
   const started = Number(form.get("_t"));
-  if (started && Date.now() - started < 1500) return true;
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const now = Date.now();
-  sweep(now);
-  const hits = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  hits.push(now);
-  // re-inserted, so insertion order stays "least recently seen first"
-  recent.delete(ip);
-  recent.set(ip, hits);
-  return hits.length > 6;
+  return !!started && Date.now() - started < 1500;
 }
+/** More than six sends in ten minutes from one address. Said honestly: it could be a busy store. */
+const isFlooding = async () => tooMany("form", clientIp(await headers()), 6);
 
 const flatten = (err: z.ZodError) =>
   Object.fromEntries(err.issues.map((i) => [String(i.path[0]), i.message])) as Record<string, string>;
@@ -148,18 +131,19 @@ const formLang = (form: FormData) => {
 const newsletterSchema = (t: ReturnType<typeof getDictionary>["forms"]) =>
   z.object({
     email: z.email({ message: t.invalidEmail }),
-    region: z.string().optional(),
+    region: z.string().max(60).optional(),
   });
 
 export async function subscribe(_: FormState, form: FormData): Promise<FormState> {
   const lang = formLang(form);
   const t = getDictionary(lang).forms;
-  const parsed = newsletterSchema(t).safeParse({ email: String(form.get("email") ?? "").trim(), region: form.get("region") || undefined });
+  const parsed = newsletterSchema(t).safeParse({ email: String(form.get("email") ?? "").trim(), region: form.get("region") ? String(form.get("region")) : undefined });
   if (!parsed.success) return { status: "error", fieldErrors: flatten(parsed.error), message: t.invalidEmail };
   // only known interests are accepted (the field comes from the page)
   const mango = form.get("interest") === "rajan-mango-alert";
   const done = mango ? getDictionary(lang).pages.mangoAlertDone : t.subscribed;
-  if (await isSpam(form)) return { status: "success", message: done };
+  if (isBot(form)) return { status: "success", message: done };
+  if (await isFlooding()) return { status: "error", message: t.subscribeFailed };
   try {
     await deliver("newsletter", mango ? "Rajan mango alert sign-up" : "Newsletter sign-up", {
       email: parsed.data.email,
@@ -200,7 +184,8 @@ export async function sendContact(_: FormState, form: FormData): Promise<FormSta
   const raw = Object.fromEntries(["name", "email", "phone", "store", "topic", "eventDate", "guests", "message"].map((k) => [k, String(form.get(k) ?? "")]));
   const parsed = contactSchema(t).safeParse(raw);
   if (!parsed.success) return { status: "error", fieldErrors: flatten(parsed.error), message: t.checkFields };
-  if (await isSpam(form)) return { status: "success", message: t.onItsWay };
+  if (isBot(form)) return { status: "success", message: t.onItsWay };
+  if (await isFlooding()) return { status: "error", message: t.contactFailed };
   try {
     const d = parsed.data;
     await deliver("contact", `[${d.topic}] Website message from ${d.name}`, {
@@ -230,6 +215,13 @@ const RESUME_TYPES: Record<string, string> = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
+/** The file's own first bytes match its extension, so a renamed program or web page is refused. */
+async function isRealResume(file: File, ext: string) {
+  const head = Buffer.from(await file.slice(0, 1024).arrayBuffer());
+  if (ext === "pdf") return head.includes("%PDF-");
+  return head.subarray(0, 4).toString("hex") === (ext === "docx" ? "504b0304" : "d0cf11e0");
+}
+
 const applySchema = (t: ReturnType<typeof getDictionary>["forms"]) =>
   z.object({
     name: z.string().trim().min(2, t.nameRequired).max(120),
@@ -255,16 +247,18 @@ export async function applyJob(_: FormState, form: FormData): Promise<FormState>
   const parsed = applySchema(t).safeParse(raw);
   const fieldErrors: Record<string, string> = parsed.success ? {} : flatten(parsed.error);
 
-  // résumé: required, PDF or Word by extension and by content type, at most 3 MB
+  // résumé: required, PDF or Word by extension, content type and content, at most 3 MB
   const file = form.get("resume");
   const ext = file instanceof File ? file.name.split(".").pop()?.toLowerCase() ?? "" : "";
   if (!(file instanceof File) || file.size === 0) fieldErrors.resume = c.resumeRequired;
   else if (!RESUME_TYPES[ext] || (file.type && !Object.values(RESUME_TYPES).includes(file.type))) fieldErrors.resume = c.resumeType;
   else if (file.size > RESUME_MAX) fieldErrors.resume = c.resumeSize;
+  else if (!(await isRealResume(file, ext))) fieldErrors.resume = c.resumeType;
 
   if (!parsed.success || Object.keys(fieldErrors).length) return { status: "error", fieldErrors, message: t.checkFields };
-  if (await isSpam(form)) return { status: "success", message: c.sentBody };
+  if (isBot(form)) return { status: "success", message: c.sentBody };
   try {
+    if (await isFlooding()) throw new Error("too many applications from one address");
     const d = parsed.data;
     const resume = file as File;
     // a safe file name for the inbox: "Firstname-Lastname-resume.pdf"

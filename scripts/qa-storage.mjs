@@ -4,11 +4,11 @@
 // QuotaExceededError in Safari's private mode. An unguarded call inside render takes the
 // whole page down to the error screen, which is how /flyers was once lost for those readers.
 // Usage: node scripts/qa-storage.mjs   Env: QA_BASE (default http://localhost:4318)
-import { chromium } from "playwright";
+import * as playwright from "playwright";
 
 const base = process.env.QA_BASE || "http://localhost:4318";
 const routes = ["/", "/flyers", "/storefinder", "/contact", "/employment", "/blog", "/pa", "/pa/flyers", "/pa/storefinder"];
-const browser = await chromium.launch();
+const browser = await playwright[process.env.QA_BROWSER || "chromium"].launch({ executablePath: process.env.QA_BROWSER_PATH });
 const problems = [];
 
 for (const route of routes) {

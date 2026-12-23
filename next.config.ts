@@ -39,8 +39,11 @@ const csp = [
   "object-src 'none'",
 ].join("; ");
 
+/** The CMS needs eval and its own API, so it only gets the parts that cannot break it. */
+const studioCsp = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'";
+
 /*
- * These four are safe everywhere, the CMS included. Only the CSP above has to skip /studio
+ * These are safe everywhere, the CMS included. Only the CSP above has to skip /studio
  * (Sanity Studio needs eval and talks to its own API), so it is kept separate: an earlier
  * version excluded /studio from the whole list, which left the CMS sign-in with no
  * X-Frame-Options and so open to being framed.
@@ -49,14 +52,16 @@ const baseSecurityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)" },
+  // Another site that opens this one gets no handle on its window (sign-in pop-ups still work).
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   // Two years; subdomains are left out so any non-HTTPS subdomain of fruiticana.com isn't broken.
   { key: "Strict-Transport-Security", value: "max-age=63072000" },
 ];
 
 // Production only: dev needs eval. (Next rejects a route with an empty header list, so in
 // development the CSP route is left out altogether rather than given no headers.)
-const cspRoute = process.env.NODE_ENV === "production" ? [{ source: "/((?!studio(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: csp }] }] : [];
+const cspRoute = process.env.NODE_ENV === "production" ? [{ source: "/((?!studio(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: csp }] }, { source: "/studio/:path*", headers: [{ key: "Content-Security-Policy", value: studioCsp }] }] : [];
 
 const nextConfig: NextConfig = {
   devIndicators: false,

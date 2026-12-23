@@ -32,6 +32,7 @@ The site runs with **no configuration**: every page, store, flyer and image from
 | `node scripts/qa-a11y.mjs` | Reduced motion is honoured, the mobile menu keeps focus off the page behind it, the flyer reader traps focus and releases the scroll |
 | `node scripts/qa-widgets.mjs` | Accessibility panel (every setting, reload, reset, largest text at 5 widths without sideways scroll), website assistant, native scroll speed |
 | `npx tsx scripts/qa-assistant.mts` | The assistant's answers: 75 real questions in English, romanised Punjabi and Gurmukhi against the topic or store expected |
+| `node scripts/qa-security.mjs` | Attacks a local production build: headers, redirects, exposed files, secrets in the bundle, API abuse, script injection, forged posts, header injection, disguised uploads, flooding. Start the server as shown at the top of the script (nothing real is sent) |
 | `node scripts/qa-storage.mjs` | Every page still works where `localStorage` / `sessionStorage` throw (cookies blocked, in-app browsers, Safari private) |
 
 QA scripts use Playwright (`npx playwright install chromium` once).
@@ -53,6 +54,8 @@ Weekly flyer swap: Studio → Weekly flyers → replace the image for the region
 Festival feature (Diwali giveaway, Vaisakhi, mango season): Studio → Festival features. A designed homepage section built from text (title, dates, three "how it works" steps, sponsors, button, fine print) in English and Punjabi, shown from "First day shown" to "Last day shown" (Pacific time) with a live "days left" badge. Nothing to design: fill in the words and it appears under the hero. Until any feature exists in the Studio, the bundled Diwali 2026 giveaway is used.
 
 ## Forms
+
+Privacy rules to keep: the Sanity dataset is public (the site reads it without a token), so submissions are saved under a dotted id (`submission.<uuid>`), which Sanity returns only to signed-in editors. Résumés are never stored in Sanity, only attached to the e-mail, so job applications need `RESEND_API_KEY`. More than six sends in ten minutes from one address are refused with an honest message.
 
 `src/app/actions.ts`: Zod validation, honeypot, minimum fill time, per-IP throttle. Delivery goes to Resend (`RESEND_API_KEY` + `CONTACT_TO_EMAIL`) and/or the Sanity inbox. In production with neither configured the form shows an honest error (with the phone/email) instead of silently dropping messages.
 

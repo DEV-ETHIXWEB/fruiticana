@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { POSTAL_FULL_RE } from "@/lib/geo";
+import { clientIp, tooMany } from "@/lib/throttle";
 
 /**
  * Postal code → coordinates for "stores near V3W 4H7".
@@ -9,6 +10,8 @@ import { POSTAL_FULL_RE } from "@/lib/geo";
 export async function GET(req: NextRequest) {
   const raw = (req.nextUrl.searchParams.get("postal") ?? "").trim().toUpperCase();
   if (!POSTAL_FULL_RE.test(raw)) return NextResponse.json({ error: "invalid_postal_code" }, { status: 400 });
+  // the lookup is a shared free service: nobody gets to hammer it through this site
+  if (tooMany("geocode", clientIp(req.headers), 40)) return NextResponse.json({ error: "too_many_requests" }, { status: 429, headers: { "Retry-After": "600", "Cache-Control": "no-store" } });
   const postal = raw.replace(/^(\w{3})\s?(\w{3})$/, "$1 $2");
 
   const url = new URL("https://nominatim.openstreetmap.org/search");
