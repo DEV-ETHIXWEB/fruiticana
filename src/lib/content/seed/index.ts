@@ -1,5 +1,6 @@
 import type { CampaignBanner, Event, Flyer, Img, Page, Post, SiteSettings, Video, Promo } from "../types";
 import { h2, li, p } from "../pt";
+import { parseSpecials } from "../specials";
 export { stores } from "./stores";
 
 const img = (src: string, alt: string, width: number, height: number): Img => ({ src, alt, width, height });
@@ -51,8 +52,40 @@ export const settings: SiteSettings = {
 };
 
 /* ------------------------------------------------------------------ */
+/* Typed from the printed flyer of October 29 to November 4, 2026 (names, prices and Punjabi as printed). */
+export const flyerSpecials = `Mustard Oil 1 L Indican | $5.49 each | ਸਰ੍ਹੋਂ ਦਾ ਤੇਲ ਇੰਡੀਅਨ 1 L
+Small Divas | 9 for 98¢ | ਛੋਟੇ ਦੀਵੇ
+Indian Okra | $2.49 / lb | ਦੇਸੀ ਭਿੰਡੀ
+Red Onions 25 lb | $14.99 / bag | ਲਾਲ ਪਿਆਜ਼ 25 lb
+Red Lentil Split Masoor Dal | 79¢ / lb | ਧੋਤੀ ਮਸਰਾਂ ਦੀ ਦਾਲ
+Baaz Atta 20 lb | $11.88 / bag | ਬਾਜ਼ ਆਟਾ 20 lb
+Ahmed Mix or Mango Pickle (Achar) 1 kg | $3.98 each | ਅਹਿਮਦ ਮਿਕਸ ਜਾਂ ਅੰਬ ਦਾ ਅਚਾਰ 1 kg
+Mustard Oil Dabur 2.75 L | $16.99 each | ਡਾਬਰ ਸਰ੍ਹੋਂ ਦਾ ਤੇਲ 2.75 L
+Zucchini | 99¢ / lb | ਤੋਰੀਆਂ
+Russet Potatoes Snoboy 10 lb | $3.99 / bag | ਆਲੂ ਰਸੈਟ ਸਨੋਬੋਏ 10 lb
+Indian Style Carrots | 88¢ / lb | ਇੰਡੀਅਨ ਗਾਜਰ
+Sher Besan 4 lb | $4.88 / bag | ਸ਼ੇਰ ਵੇਸਣ 4 lb
+BC Ambrosia Apples | 99¢ / lb | ਬੀ.ਸੀ. ਅਮਬਰੋਜ਼ੀਆ ਸੇਬ
+Eggplants | $1.49 / lb | ਬੈਂਗਣ
+Broccoli Crown | $1.49 / lb | ਬਰੌਕਲੀ
+Daikon (Moli) | 99¢ / lb | ਮੂਲੀ
+Fresh Ginger | $1.39 / lb | ਤਾਜ਼ਾ ਅਦਰਕ
+Cilantro | 2 bunches for $1.48 | ਧਨੀਆ
+BC Long Hot Chili | $1.79 / lb | ਬੀ.ਸੀ. ਲੰਬੀਆਂ ਹਰੀਆਂ ਮਿਰਚਾਂ
+Rappini (Sarson da Saag) | $2.88 / bunch | ਸਰ੍ਹੋਂ ਦਾ ਸਾਗ
+Spinach | $1.49 / bunch | ਪਾਲਕ
+Red & Green Seedless Grapes | $2.99 / lb | ਅੰਗੂਰ (ਲਾਲ ਜਾਂ ਹਰੇ) ਬਿਨਾਂ ਬੀਜ
+Karela (Bitter Melon) | $1.49 / lb | ਕਰੇਲਾ
+Jumbo Carrots | 58¢ / lb | ਵੱਡੀਆਂ ਗਾਜਰਾਂ
+Yellow Onions, medium, 50 lb | $14.99 / bag | ਪੀਲੇ ਪਿਆਜ਼ 50 lb
+Whipped Butter Foothills 500 g | $11.99 each | ਫੁੱਟਹਿੱਲ ਵ੍ਹਿਪਡ ਮੱਖਣ 500 g
+Indican Basmati Rice 8 lb | $7.99 / bag | ਇੰਡੀਅਨ ਬਾਸਮਤੀ ਚੌਲ 8 lb
+Fine Cane Sugar (Indican) 8 lb | $6.99 / bag | ਗੰਨੇ ਦੀ ਚੀਨੀ ਇੰਡੀਅਨ 8 lb
+Indican Punjabi Biscuits 2.2 lb | $5.98 / pkg | ਇੰਡੀਅਨ ਪੰਜਾਬੀ ਬਿਸਕੁਟ 2.2 lb
+Indican Tea, 216 bags | $5.98 / pkg | ਇੰਡੀਅਨ ਚਾਹ 216`;
+
 export const flyers: Flyer[] = [
-  { region: "greater-vancouver", label: "Greater Vancouver", image: img("/images/flyers/greater-vancouver.jpg", "Fruiticana weekly specials flyer for Greater Vancouver & BC", 1230, 1594) },
+  { region: "greater-vancouver", label: "Greater Vancouver", validFrom: "2026-10-29", validTo: "2026-11-04", specials: parseSpecials(flyerSpecials), image: img("/images/flyers/greater-vancouver.jpg", "Fruiticana weekly specials flyer for Greater Vancouver & BC", 1230, 1594) },
 ];
 
 /* The rotating banners from the legacy homepage, kept as a campaign rail. */

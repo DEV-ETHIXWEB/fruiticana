@@ -33,12 +33,17 @@ export type Store = {
   isHeadOffice?: boolean;
 };
 
+/** One line of the weekly specials: price exactly as shoppers read it ("$2.49 / lb", "2 bunches for $1.48"). */
+export type Special = { name: string; price: string; pa?: string };
+
 export type Flyer = {
   region: FlyerRegion;
   label: string;
   image: Img;
   validFrom?: string;
   validTo?: string;
+  /** the products and prices on the flyer, for the website assistant */
+  specials?: Special[];
   /** Punjabi text from the CMS (blank fields fall back, see content/localize.ts) */
   pa?: { label?: string; imageAlt?: string };
 };
@@ -155,4 +160,19 @@ export type Job = {
   description: string;
   posted: string;
   pa?: { title?: string; description?: string };
+};
+
+/** What the website assistant is given (see getAssistantData). */
+export type AssistantStore = Pick<Store, "slug" | "name" | "street" | "locality" | "province" | "postalCode" | "phone" | "lat" | "lng" | "opens" | "closes" | "flyerRegion" | "isHeadOffice">;
+export type AssistantData = {
+  stores: AssistantStore[];
+  contact: Pick<SiteSettings, "phone" | "email" | "jobsEmail" | "founded" | "presidentName" | "presidentTitle" | "whatsappUrl" | "socials"> & { delivery: { label: string; href: string }[]; announcement?: string };
+  flyers: (Pick<Flyer, "region" | "label" | "validFrom" | "validTo"> & { specials: Special[] })[];
+  events: Pick<Event, "id" | "title" | "start" | "end" | "location" | "description">[];
+  promos: Pick<Promo, "id" | "kicker" | "dates" | "body" | "startsOn" | "endsOn" | "ctaLabel" | "ctaHref">[];
+  jobs: Pick<Job, "id" | "title" | "store" | "type" | "description">[];
+  /** the banners running on the homepage, newest campaign first */
+  highlights: { label: string; href: string; endsOn?: string }[];
+  /** the site's own copy in short passages, searched for anything the topics above don't cover */
+  passages: { title: string; href: string; text: string }[];
 };

@@ -1,3 +1,4 @@
+import { badSpecialLines } from "@/lib/content/specials";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
 const regionOptions = [
@@ -159,8 +160,16 @@ export const flyer = defineType({
     defineField({ name: "region", type: "string", options: { list: regionOptions, layout: "radio" }, validation: (r) => r.required() }),
     defineField({ name: "label", type: "string", validation: (r) => r.required() }),
     imageWithAlt("image", "Flyer image", true),
-    defineField({ name: "validFrom", type: "date" }),
-    defineField({ name: "validTo", type: "date" }),
+    defineField({ name: "validFrom", title: "First day", type: "date", validation: (r) => r.required() }),
+    defineField({ name: "validTo", title: "Last day", description: "After this day the website assistant stops quoting these prices as current.", type: "date", validation: (r) => r.required() }),
+    defineField({
+      name: "specialsList",
+      title: "Products and prices (for the website assistant)",
+      description: "One product per line: name | price | Punjabi name (optional). Example: Indian Okra | $2.49 / lb | ਦੇਸੀ ਭਿੰਡੀ. The flyer is a picture, so the assistant can only answer price questions from this list.",
+      type: "text",
+      rows: 20,
+      validation: (r) => r.custom((v?: string) => { const bad = badSpecialLines(v); return bad.length ? `Please write these as name | price: ${bad.slice(0, 3).join("; ")}` : true; }),
+    }),
     punjabi([paString("label", "Label"), paString("imageAlt", "Flyer image description (alt text)")]),
   ],
   preview: { select: { title: "label", subtitle: "validFrom", media: "image" } },

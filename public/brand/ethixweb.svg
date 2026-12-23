@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 2072 352" width="2072" height="352">
+  <defs><clipPath id="c"><rect x="-10" y="0" width="2020" height="272"/></clipPath></defs>
+  <g fill="#C0262D">
+    <rect x="0" y="0" width="184" height="41"/><rect x="0" y="118" width="184" height="41"/><rect x="0" y="231" width="184" height="41"/>
+    <rect x="222" y="0" width="224" height="41"/><rect x="315" y="0" width="41" height="272"/>
+    <rect x="483" y="0" width="41" height="272"/><rect x="667" y="0" width="41" height="272"/><rect x="483" y="118" width="225" height="41"/>
+    <rect x="744" y="0" width="41" height="272"/>
+    <rect x="1553" y="0" width="182" height="41"/><rect x="1553" y="118" width="182" height="41"/><rect x="1553" y="231" width="182" height="41"/>
+  </g>
+  <g fill="none" stroke="#C0262D" clip-path="url(#c)">
+    <path d="M834,-40 L1073,312 M1073,-40 L834,312" stroke-width="47" transform="translate(0,0)"/>
+    <path d="M1136,-60 L1233,300 L1320,-30 L1408,300 L1508,-60" stroke-width="41" stroke-linejoin="miter" stroke-miterlimit="10"/>
+  </g>
+  <path fill="none" stroke="#C0262D" stroke-width="41" d="M1772,20.5 H1940 A31.5,31.5 0 0 1 1971.5,52 V104 A31.5,31.5 0 0 1 1940,135.5 H1772 M1940,135.5 A31.5,31.5 0 0 1 1971.5,167 V220 A31.5,31.5 0 0 1 1940,251.5 H1772"/>
+</svg>

@@ -19,7 +19,7 @@ const get = (path, init) => fetch(base + path, { redirect: "manual", ...init });
 const rawGet = (path) => new Promise((done) => http.get({ host: "localhost", port: new URL(base).port, path }, (r) => { r.resume(); done({ status: r.statusCode, location: r.headers.location ?? "" }); }));
 
 /* headers */
-for (const path of ["/", "/pa", "/flyers", "/contact", "/api/stores", "/studio", "/nothing-here"]) {
+for (const path of ["/", "/pa", "/flyers", "/contact", "/api/assistant/en", "/studio", "/nothing-here"]) {
   const h = (await get(path)).headers;
   check(h.get("x-content-type-options") === "nosniff", `HEADER ${path} nosniff`);
   check(h.get("x-frame-options") === "SAMEORIGIN", `HEADER ${path} x-frame-options`);
@@ -57,9 +57,15 @@ check((await get("/api/geocode?postal=V3W4H7", { headers: { "x-forwarded-for": "
 for (const headers of [{}, { "sanity-webhook-signature": "t=1,v1=forged" }])
   check((await get("/api/revalidate", { method: "POST", body: '{"_type":"store"}', headers })).status >= 400, "API revalidate accepts an unsigned call");
 check((await get("/api/revalidate")).status === 405, "API revalidate answers GET");
-const allowed = ["slug", "name", "street", "locality", "province", "postalCode", "phone", "lat", "lng", "opens", "closes", "isHeadOffice"];
-const extra = new Set((await (await get("/api/stores")).json()).flatMap(Object.keys).filter((k) => !allowed.includes(k)));
-check(!extra.size, `API stores exposes ${[...extra]}`);
+/* the assistant's data: only fields already shown on the pages, in the two languages and no other */
+const allowed = new Set(("stores slug name street locality province postalCode phone lat lng opens closes flyerRegion isHeadOffice contact email jobsEmail founded presidentName presidentTitle whatsappUrl socials label href delivery announcement " +
+  "flyers region validFrom validTo specials price pa events id title start end location description promos kicker dates body startsOn endsOn ctaLabel ctaHref jobs store type highlights passages text").split(" "));
+const keys = (v) => (Array.isArray(v) ? v.flatMap(keys) : v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => [k, ...keys(x)]) : []);
+for (const lang of ["en", "pa"]) {
+  const extra = new Set(keys(await (await get(`/api/assistant/${lang}`)).json()).filter((k) => !allowed.has(k)));
+  check(!extra.size, `API assistant ${lang} exposes ${[...extra]}`);
+}
+for (const path of ["/api/assistant/fr", "/api/assistant/..%2f..%2fpackage.json", "/api/assistant/__proto__", "/share/en/nope.png", "/share/fr/richmond.png", "/share/en/..%2f..%2fpackage.json"]) check((await rawGet(path)).status >= 400, `API ${path} is answered`);
 
 /* the CMS inbox: ids with a dot are private in Sanity, plain ids are public */
 const actions = readFileSync("src/app/actions.ts", "utf8");

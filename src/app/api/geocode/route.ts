@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getStores } from "@/lib/content";
 import { POSTAL_FULL_RE } from "@/lib/geo";
 import { clientIp, tooMany } from "@/lib/throttle";
 
@@ -27,7 +28,14 @@ export async function GET(req: NextRequest) {
     });
     if (!res.ok) throw new Error(`nominatim ${res.status}`);
     const [hit] = (await res.json()) as { lat: string; lon: string; display_name: string }[];
-    if (!hit) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    if (!hit) {
+      // Many Canadian codes are missing from the map data. The first three characters name a
+      // neighbourhood, so the middle of our stores there is close enough to rank by distance.
+      const area = (await getStores()).filter((s) => s.postalCode?.toUpperCase().startsWith(postal.slice(0, 3)));
+      if (!area.length) return NextResponse.json({ error: "not_found" }, { status: 404 });
+      const middle = (k: "lat" | "lng") => area.reduce((n, s) => n + s[k], 0) / area.length;
+      return NextResponse.json({ lat: middle("lat"), lng: middle("lng"), label: postal, approximate: true }, { headers: { "Cache-Control": "public, s-maxage=86400" } });
+    }
     return NextResponse.json(
       { lat: Number(hit.lat), lng: Number(hit.lon), label: postal },
       { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } },

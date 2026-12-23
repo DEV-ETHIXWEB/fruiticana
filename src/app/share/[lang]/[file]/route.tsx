@@ -1,27 +1,27 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { getDictionary } from "@/i18n/dictionaries";
-import { isLocale } from "@/i18n/config";
+import { locales } from "@/i18n/config";
 import { punjabiCard } from "@/lib/og";
 import { getStore, getStores } from "@/lib/content";
 import { formatHours } from "@/lib/hours";
 
-/* Per-store social card: name, address and hours, so a shared store link previews like a listing. */
+/**
+ * Per-store social card: name, address and hours, so a shared store link previews like a
+ * listing. Every card is drawn at build time and served from a plain file address
+ * (/share/en/richmond.png), which every host and social network fetches without surprises.
+ */
+export const dynamicParams = false;
 const size = { width: 1200, height: 630 };
 
-/* Alt text in the page's language */
-export function generateImageMetadata({ params }: { params: { lang: string } }) {
-  const lang = isLocale(params.lang) ? params.lang : "en";
-  return [{ id: "card", alt: getDictionary(lang).stores.ogAlt, size, contentType: "image/png" }];
-}
-
 export async function generateStaticParams() {
-  return (await getStores()).map((s) => ({ slug: s.slug }));
+  const stores = await getStores();
+  return locales.flatMap((lang) => stores.map((s) => ({ lang, file: `${s.slug}.png` })));
 }
 
-export default async function StoreOgImage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
-  const { lang, slug } = await params;
+export async function GET(_: Request, { params }: { params: Promise<{ lang: string; file: string }> }) {
+  const { lang, file } = await params;
+  const slug = file.replace(/\.png$/, "");
   if (lang === "pa") {
     const card = await punjabiCard(`store-${slug}.png`);
     if (card) return card;

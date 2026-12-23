@@ -9,30 +9,48 @@ import { formatKm } from "@/lib/geo";
 import { formatHours, openState } from "@/lib/hours";
 import { telHref } from "@/lib/site";
 import { track } from "@/lib/track";
-import { answer, nearestTo, starterChips, type Chip, type Contact, type Reply, type StoreLite } from "./assistant";
-import { panelClass } from "./WidgetDock";
+import { PoweredBy } from "@/components/ui/PoweredBy";
+import type { Locale } from "@/i18n/config";
+import type { AssistantData, AssistantStore } from "@/lib/content/types";
+import { converse, nearestTo, newMemory, starterChips, type Chip, type Reply } from "./assistant/engine";
+import { buzz, panelClass } from "./WidgetDock";
 
 type Message = { id: number; from: "bot"; reply: Reply } | { id: number; from: "you"; text: string };
 
-let storeList: Promise<StoreLite[]> | null = null;
-/** The store list, fetched once per visit; a failed fetch is tried again on the next question. */
-const loadStores = () =>
-  (storeList ??= fetch("/api/stores")
-    .then((r) => (r.ok ? (r.json() as Promise<StoreLite[]>) : Promise.reject(new Error(String(r.status)))))
+/** How long fetched content is used before asking again: a new flyer shows up in a tab left open. */
+const FRESH = 10 * 60_000;
+/** Quiet time in an open chat before asking whether anyone is still there. */
+const QUIET = 90_000;
+/** Answers are instant; a short pause reads as a reply rather than a flicker. */
+const PAUSE = 450;
+
+const cache = new Map<Locale, { at: number; data: Promise<AssistantData> }>();
+/** What the assistant knows, as last published; a failed fetch is tried again on the next question. */
+function loadData(lang: Locale) {
+  const have = cache.get(lang);
+  if (have && Date.now() - have.at < FRESH) return have.data;
+  const data = fetch(`/api/assistant/${lang}`)
+    .then((r) => (r.ok ? (r.json() as Promise<AssistantData>) : Promise.reject(new Error(String(r.status)))))
     .catch((e) => {
-      storeList = null;
+      cache.delete(lang);
+      // better the last known content than none
+      if (have) return have.data;
       throw e;
-    }));
+    });
+  cache.set(lang, { at: Date.now(), data });
+  return data;
+}
 
-const directions = (s: StoreLite) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`Fruiticana ${s.street}, ${s.locality}, ${s.province}`)}`;
+const directions = (s: AssistantStore) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`Fruiticana ${s.street}, ${s.locality}, ${s.province}`)}`;
 
-export function AssistantPanel({ open, onClose, contact }: { open: boolean; onClose: () => void; contact: Contact }) {
+export function AssistantPanel({ open, onClose, phone, nudges, onAsk }: { open: boolean; onClose: () => void; phone: string; nudges: number; onAsk: () => void }) {
   const { t, lang } = useI18n();
   const a = t.assistant;
   const welcome = (): Message => ({ id: 0, from: "bot", reply: { topic: "welcome", text: a.welcome, chips: starterChips(t) } });
   const [messages, setMessages] = useState<Message[]>(() => [welcome()]);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState("");
+  const memory = useRef(newMemory());
   const nextId = useRef(1);
   /** Bumped by "Start again", so an answer still on its way does not land in the new conversation. */
   const session = useRef(0);
@@ -42,11 +60,11 @@ export function AssistantPanel({ open, onClose, contact }: { open: boolean; onCl
 
   useEffect(() => {
     if (!open) return;
-    void loadStores().catch(() => {});
+    void loadData(lang).catch(() => {});
     // on a phone, focusing the field would throw the keyboard over the suggestions
     const target = window.matchMedia("(pointer: coarse)").matches ? closeButton.current : input.current;
     target?.focus({ preventScroll: true });
-  }, [open]);
+  }, [open, lang]);
 
   // New messages scroll into view, showing the start of a long answer rather than its end.
   useEffect(() => {
@@ -54,53 +72,81 @@ export function AssistantPanel({ open, onClose, contact }: { open: boolean; onCl
     const last = box?.querySelector<HTMLElement>("[data-message]:last-of-type");
     if (!box || !last || messages.length < 2) return;
     box.scrollTo({ top: last.offsetTop - 76, behavior: prefersStill() ? "instant" : "smooth" });
-  }, [messages, busy]);
+  }, [messages, busy, open]);
 
   const say = (reply: Reply) => setMessages((m) => [...m, { id: nextId.current++, from: "bot", reply }]);
 
-  const failed = (text: string): Reply => ({ topic: "error", text, links: [{ label: t.common.storeLocator, href: "/storefinder" }, { label: `${a.call} ${contact.phone}`, href: telHref(contact.phone) }] });
+  const failed = (text: string): Reply => ({ topic: "error", text, links: [{ label: t.common.storeLocator, href: "/storefinder" }, { label: `${a.call} ${phone}`, href: telHref(phone) }] });
+
+  // "Are you still there?": once per nudge from the dock (chat closed), and once when an open chat goes quiet
+  const [greeted, setGreeted] = useState(0);
+  if (nudges !== greeted) {
+    setGreeted(nudges);
+    setMessages((m) => [...m, { id: -nudges, from: "bot", reply: { topic: "nudge", text: a.stillThere, chips: starterChips(t).slice(0, 3) } }]);
+  }
+  const asked = messages.some((m) => m.from === "you");
+  const waiting = messages.at(-1);
+  const alreadyAsked = messages.some((m) => m.from === "bot" && m.reply.topic === "nudge");
+  useEffect(() => {
+    if (!open || !asked || alreadyAsked || busy || draft) return;
+    const timer = setTimeout(() => {
+      say({ topic: "nudge", text: a.stillThere, chips: starterChips(t).slice(0, 3) });
+      buzz();
+    }, QUIET);
+    return () => clearTimeout(timer);
+  }, [open, asked, alreadyAsked, busy, draft, waiting, a, t]);
 
   /** Runs one question; `work` returns the reply. Handles the typing state and a restart mid-answer. */
-  const run = async (question: string, work: (stores: StoreLite[]) => Promise<Reply>) => {
+  const run = async (question: string, work: (data: AssistantData) => Promise<Reply[]>) => {
     if (busy) return;
+    onAsk();
     const mine = session.current;
     setMessages((m) => [...m, { id: nextId.current++, from: "you", text: question }]);
     setBusy(true);
-    let reply: Reply;
+    let replies: Reply[];
     try {
-      reply = await work(await loadStores());
+      const [answers] = await Promise.all([loadData(lang).then(work), new Promise((done) => setTimeout(done, PAUSE))]);
+      replies = answers;
     } catch {
-      reply = failed(a.dataFailed);
+      replies = [failed(a.dataFailed)];
     }
     if (mine !== session.current) return;
     setBusy(false);
-    say(reply);
-    track("Assistant answer", { topic: reply.topic });
+    for (const reply of replies) {
+      say(reply);
+      track("Assistant answer", { topic: reply.topic });
+    }
+  };
+
+  /** Closest stores to a point, remembered so "is the first one open?" can follow. */
+  const closest = (at: { lat: number; lng: number }, place: string, topic: string, { stores }: AssistantData): Reply[] => {
+    const near = nearestTo(at, stores);
+    memory.current = { ...memory.current, turn: memory.current.turn + 1, topic, stores: near.map((n) => n.store.slug) };
+    return [{ topic, text: a.nearest(place), stores: near }];
   };
 
   const ask = (question: string, shown = question) =>
-    run(shown, async (stores) => {
-      const reply = answer(question, { t, lang, stores, contact, now: new Date() });
-      if (!reply.postal) return reply;
-      const res = await fetch(`/api/geocode?postal=${encodeURIComponent(reply.postal)}`).catch(() => null);
-      if (!res?.ok) {
-        // not every postal code is in the lookup: stores sharing its first half are close by
-        const area = answer(reply.postal.slice(0, 3), { t, lang, stores, contact, now: new Date() });
-        if (area.stores) return area;
+    run(shown, async (data) => {
+      const result = converse(question, { t, lang, data, now: new Date(), memory: memory.current });
+      const { postal } = result.replies[0];
+      if (!postal) {
+        memory.current = result.memory;
+        return result.replies;
       }
-      if (!res?.ok) return { topic: "postal", text: a.postalFailed, chips: [{ label: a.chips.useLocation, action: "locate" }] };
+      const res = await fetch(`/api/geocode?postal=${encodeURIComponent(postal)}`).catch(() => null);
+      if (!res?.ok) return [{ topic: "postal", text: a.postalFailed, chips: [{ label: a.chips.useLocation, action: "locate" }] }];
       const at = (await res.json()) as { lat: number; lng: number; label: string };
-      return { topic: "postal", text: a.nearest(at.label), stores: nearestTo(at, stores) };
+      return closest(at, at.label, "postal", data);
     });
 
   const locate = () =>
-    run(a.chips.useLocation, async (stores) => {
+    run(a.chips.useLocation, async (data) => {
       const at = await new Promise<GeolocationPosition | null>((done) => {
         if (!("geolocation" in navigator)) return done(null);
         navigator.geolocation.getCurrentPosition(done, () => done(null), { timeout: 10_000, maximumAge: 300_000 });
       });
-      if (!at) return { topic: "location", text: a.locationFailed };
-      return { topic: "location", text: a.nearest(""), stores: nearestTo({ lat: at.coords.latitude, lng: at.coords.longitude }, stores) };
+      if (!at) return [{ topic: "location", text: a.locationFailed }];
+      return closest({ lat: at.coords.latitude, lng: at.coords.longitude }, "", "location", data);
     });
 
   const pick = (chip: Chip) => (chip.action === "locate" ? locate() : ask(chip.ask ?? chip.label, chip.label));
@@ -108,6 +154,7 @@ export function AssistantPanel({ open, onClose, contact }: { open: boolean; onCl
   const restart = () => {
     session.current++;
     setBusy(false);
+    memory.current = newMemory();
     setMessages([welcome()]);
     setDraft("");
     input.current?.focus({ preventScroll: true });
@@ -120,7 +167,7 @@ export function AssistantPanel({ open, onClose, contact }: { open: boolean; onCl
   const bubble = "max-w-[88%] rounded-2xl px-4 py-2.5 text-[0.95rem] leading-relaxed whitespace-pre-line";
 
   return (
-    <section role="dialog" aria-label={a.title} hidden={!open} className={`${panelClass} right-4 h-[36rem] lg:right-6`}>
+    <section role="dialog" aria-label={a.title} hidden={!open} className={`${panelClass.chat} h-[36rem]`}>
       <header className="flex shrink-0 items-center gap-3 bg-forest py-3 pr-3 pl-4 text-cream">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-cream">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -158,16 +205,26 @@ export function AssistantPanel({ open, onClose, contact }: { open: boolean; onCl
                   ))}
                 </ul>
               )}
-              {msg.reply.links && (
+              {msg.reply.items && (
+                <ul className="max-w-[88%] divide-y divide-ink/[0.07] rounded-2xl bg-white px-4 py-1 text-[0.9rem] ring-1 ring-ink/[0.07]">
+                  {msg.reply.items.map((item) => (
+                    <li key={item.name} className="flex items-baseline justify-between gap-4 py-2">
+                      <span className="min-w-0">{item.name}</span>
+                      {item.note && <span className="shrink-0 text-right font-semibold text-forest max-w-[55%]">{item.note}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {msg.reply.links && msg.reply.links.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {msg.reply.links.map((l) => {
                     const cls = "inline-flex min-h-11 items-center rounded-full bg-forest px-4 py-2 text-sm font-semibold text-cream transition-colors hover:bg-leaf";
                     return l.href.startsWith("/") ? (
-                      <Link key={l.href} href={l.href} onClick={followed} className={cls}>
+                      <Link key={l.href + l.label} href={l.href} onClick={followed} className={cls}>
                         {l.label}
                       </Link>
                     ) : (
-                      <a key={l.href} href={l.href} {...(l.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} className={cls}>
+                      <a key={l.href + l.label} href={l.href} {...(l.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} className={cls}>
                         {l.label}
                       </a>
                     );
@@ -230,13 +287,16 @@ export function AssistantPanel({ open, onClose, contact }: { open: boolean; onCl
             </svg>
           </button>
         </div>
-        <p className="mt-2 text-center text-[0.75rem] text-muted">{a.privacy}</p>
+        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 text-[0.75rem] text-muted">
+          <p>{a.privacy}</p>
+          <PoweredBy label={t.common.poweredBy} />
+        </div>
       </form>
     </section>
   );
 }
 
-function StoreCard({ store, km, onFollow }: { store: StoreLite; km?: number; onFollow: () => void }) {
+function StoreCard({ store, km, onFollow }: { store: AssistantStore; km?: number; onFollow: () => void }) {
   const { t, lang } = useI18n();
   const a = t.assistant;
   const state = openState(store, new Date(), lang);

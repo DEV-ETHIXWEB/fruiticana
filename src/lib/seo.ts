@@ -16,8 +16,8 @@ export function pageMetadata({
   description: string;
   /** The page's path without a language prefix, e.g. "/flyers". */
   path: string;
-  /** Share image. Omit for the brand card; `false` when the route has its own opengraph-image file. */
-  image?: string | false;
+  /** Share image. Omit for the brand card. */
+  image?: string | { url: string; width: number; height: number; alt: string };
   /** Use the title verbatim (legacy titles already contain the brand). */
   absoluteTitle?: boolean;
   lang?: Locale;
@@ -42,9 +42,7 @@ export function pageMetadata({
       ...(punjabiLive && { alternateLocale: [ogLocale[lang === "en" ? "pa" : "en"]] }),
       type: "website",
       // Every page shares with an image: its own hero photo, else the brand card.
-      ...(image === false
-        ? {}
-        : { images: [image ? { url: image } : { url: localizePath("/opengraph-image", lang), width: 1200, height: 630, alt: "Fruiticana" }] }),
+      images: [typeof image === "string" ? { url: image } : (image ?? { url: localizePath("/opengraph-image", lang), width: 1200, height: 630, alt: "Fruiticana" })],
     },
     // X reads og:image when twitter:image is absent, but naming it keeps the card right in
     // the other readers (Slack, WhatsApp, LinkedIn) that look at the twitter: tags first.
@@ -52,7 +50,7 @@ export function pageMetadata({
       card: "summary_large_image",
       title,
       description,
-      ...(image === false ? {} : { images: [image ?? localizePath("/opengraph-image", lang)] }),
+      images: [image ?? localizePath("/opengraph-image", lang)],
     },
   };
 }

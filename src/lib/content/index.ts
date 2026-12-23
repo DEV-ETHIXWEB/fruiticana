@@ -3,10 +3,12 @@ import { cache } from "react";
 import { groq } from "next-sanity";
 import { sanityFetch } from "@/sanity/client";
 import * as seed from "./seed";
+import type { Locale } from "@/i18n/config";
 import { getLocale } from "@/i18n/server";
 import { localizeCampaigns, localizePromos, localizeEvents, localizeFlyers, localizePage, localizePosts, localizeSettings, localizeVideos } from "./localize";
 import { pa } from "./seed/pa";
-import type { CampaignBanner, Event, Flyer, FlyerRegion, Img, Job, Page, Post, Promo, SiteSettings, Store, Video } from "./types";
+import { parseSpecials } from "./specials";
+import type { AssistantData, CampaignBanner, Event, Flyer, FlyerRegion, Img, Job, Page, Post, Promo, SiteSettings, Store, Video } from "./types";
 
 /*
  * Single content API for the whole site.
@@ -50,8 +52,8 @@ export async function getStore(slug: string) {
 }
 
 const loadFlyers = cache(async (): Promise<Flyer[]> => {
-  const data = await sanityFetch<(Omit<Flyer, "image"> & { image: RawImg })[]>(
-    groq`*[_type == "flyer"] | order(validFrom desc){ region, label, validFrom, validTo, "image": image${IMG}, pa }`,
+  const data = await sanityFetch<(Omit<Flyer, "image" | "specials"> & { image: RawImg; specialsList?: string })[]>(
+    groq`*[_type == "flyer"] | order(validFrom desc){ region, label, validFrom, validTo, specialsList, "image": image${IMG}, pa }`,
     {},
     ["flyer"],
   );
@@ -59,9 +61,9 @@ const loadFlyers = cache(async (): Promise<Flyer[]> => {
   // Newest flyer per region wins; keep the legacy tab order.
   const order: FlyerRegion[] = ["greater-vancouver", "calgary", "chestermere", "edmonton"];
   const byRegion = new Map<FlyerRegion, Flyer>();
-  for (const f of data) {
+  for (const { specialsList, ...f } of data) {
     const image = toImg(f.image, `Fruiticana weekly specials, ${f.label}`);
-    if (image && !byRegion.has(f.region)) byRegion.set(f.region, { ...f, image });
+    if (image && !byRegion.has(f.region)) byRegion.set(f.region, { ...f, image, specials: parseSpecials(specialsList) });
   }
   const list = order.map((r) => byRegion.get(r)).filter(Boolean) as Flyer[];
   return list.length ? list : seed.flyers;
@@ -218,5 +220,44 @@ export const getMilestones = cache(async () => {
 export const getMangoBenefits = cache(async () => ((await getLocale()) === "pa" ? pa.mangoBenefits : seed.mangoBenefits));
 export const getMangoOutro = cache(async () => ((await getLocale()) === "pa" ? pa.mangoOutro : seed.mangoOutro));
 export const getNewsClip = cache(async () => ((await getLocale()) === "pa" ? { ...seed.newsClip, ...pa.newsClip } : seed.newsClip));
+
+/** Plain sentences of a rich text body, one string per paragraph. */
+const paragraphs = (body: Page["body"]) =>
+  body.flatMap((b) => {
+    const text = ((b as { children?: { text?: string }[] }).children ?? []).map((c) => c.text ?? "").join("").trim();
+    return text ? [text] : [];
+  });
+
+const KNOWN_PAGES = ["our-company", "commitment-to-quality", "farm-to-table", "indican", "mangoes", "employment", "blog", "contact", "forced-and-child-labour-report-2024-25"];
+
+/**
+ * Everything the website assistant may answer from, in the given language. Dates are passed
+ * along rather than judged here: this is cached, so "is it still on?" is decided when asked.
+ */
+export async function getAssistantData(lang: Locale): Promise<AssistantData> {
+  const [stores, rawSettings, rawFlyers, rawEvents, rawPromos, jobs, rawPosts, rawCampaigns, ...rawPages] = await Promise.all([
+    getStores(), loadSettings(), loadFlyers(), loadEvents(), loadPromos(), loadJobs(), loadPosts(), loadCampaigns(), ...KNOWN_PAGES.map((slug) => loadPage(slug)),
+  ]);
+  const s = localizeSettings(rawSettings, lang);
+  const pages = rawPages.map((p) => localizePage(p, lang));
+  const posts = localizePosts(rawPosts, lang);
+  return {
+    stores: stores.map(({ slug, name, street, locality, province, postalCode, phone, lat, lng, opens, closes, flyerRegion, isHeadOffice }) => ({ slug, name, street, locality, province, postalCode, phone, lat, lng, opens, closes, flyerRegion, isHeadOffice })),
+    contact: {
+      phone: s.phone, email: s.email, jobsEmail: s.jobsEmail, founded: s.founded, presidentName: s.presidentName, presidentTitle: s.presidentTitle, whatsappUrl: s.whatsappUrl,
+      socials: s.socials.map(({ label, href }) => ({ label, href })), delivery: (s.deliveryLinks ?? []).map(({ label, href }) => ({ label, href })), announcement: s.announcement?.text,
+    },
+    flyers: localizeFlyers(rawFlyers, lang).map(({ region, label, validFrom, validTo, specials }) => ({ region, label, validFrom, validTo, specials: specials ?? [] })),
+    events: localizeEvents(rawEvents, lang).map(({ id, title, start, end, location, description }) => ({ id, title, start, end, location, description })),
+    promos: localizePromos(rawPromos, lang).map(({ id, kicker, dates, body, startsOn, endsOn, ctaLabel, ctaHref }) => ({ id, kicker, dates, body, startsOn, endsOn, ctaLabel, ctaHref })),
+    jobs: jobs.map((j) => ({ id: j.id, title: (lang === "pa" && j.pa?.title?.trim()) || j.title, store: j.store, type: j.type, description: (lang === "pa" && j.pa?.description?.trim()) || j.description })),
+    highlights: localizeCampaigns(rawCampaigns, lang).flatMap(({ label, href, endsOn }) => (href?.startsWith("/") ? [{ label, href, endsOn }] : [])),
+    passages: [
+      ...pages.flatMap((p) => [p.intro, ...paragraphs(p.body)].flatMap((text) => (text ? [{ title: p.title, href: `/${p.slug}`, text }] : []))),
+      ...(lang === "pa" ? pa.mangoBenefits : seed.mangoBenefits).map((b) => ({ title: b.title, href: "/mangoes", text: b.body })),
+      ...posts.flatMap((p) => [p.excerpt, ...paragraphs(p.body)].flatMap((text) => (text ? [{ title: p.title, href: `/blog/${p.slug}`, text }] : []))),
+    ],
+  };
+}
 
 export { nonEmbeddableVideos } from "./seed";

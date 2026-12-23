@@ -17,7 +17,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       <main id="main">{children}</main>
       <Footer settings={settings} stores={stores} />
       <LanguageRail />
-      <WidgetDock contact={{ phone: settings.phone, email: settings.email, founded: settings.founded, delivery: settings.deliveryLinks ?? [] }} />
+      <WidgetDock phone={settings.phone} />
     </>
   );
 }

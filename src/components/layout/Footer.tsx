@@ -1,3 +1,4 @@
+import { PoweredBy } from "@/components/ui/PoweredBy";
 import Link from "@/i18n/Link";
 import { telHref } from "@/lib/site";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
@@ -176,6 +177,7 @@ export async function Footer({ settings, stores }: { settings: SiteSettings; sto
             <Link href="/forced-and-child-labour-report-2024-25" className="hover:text-ink hover:underline">
               {t.footer.supplyChain}
             </Link>
+            <PoweredBy label={t.common.poweredBy} />
             <BackToTop />
           </div>
         </div>

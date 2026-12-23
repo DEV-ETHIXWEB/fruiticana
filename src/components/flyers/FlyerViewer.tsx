@@ -1,5 +1,6 @@
 "use client";
 
+import { dayMonth } from "@/i18n/dates";
 import { useI18n } from "@/i18n/I18nProvider";
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
@@ -41,9 +42,8 @@ export function FlyerViewer({ flyers }: { flyers: Flyer[] }) {
   };
 
   const flyer = flyers.find((f) => f.region === region) ?? flyers[0];
-  const dFmt = new Intl.DateTimeFormat(lang === "pa" ? "pa-IN" : "en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
-  const from = flyer.validFrom && dFmt.format(new Date(flyer.validFrom));
-  const to = flyer.validTo && dFmt.format(new Date(flyer.validTo));
+  const from = flyer.validFrom && dayMonth(flyer.validFrom, lang, "short");
+  const to = flyer.validTo && dayMonth(flyer.validTo, lang, "short");
   const validity = from && to ? (lang === "pa" ? `${from} ਤੋਂ ${to} ਤੱਕ` : `${from} - ${to}`) : null;
 
   return (

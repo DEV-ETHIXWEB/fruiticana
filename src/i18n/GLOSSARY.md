@@ -52,7 +52,7 @@ Script: Gurmukhi only, written in standard modern Punjabi as used by Punjabi med
 ## Numbers, dates and time
 
 - Digits stay Western (0-9), as Punjabi speakers in Canada read prices, phone numbers and addresses. Large round numbers use ਲੱਖ where space is tight (150,000 → 1.5 ਲੱਖ).
-- Dates use `Intl` with `pa-IN` (Punjabi month names, Western digits), see `src/i18n/format.ts`.
+- Dates use `Intl` with `pa-IN` (Punjabi month names, Western digits), see `src/i18n/format.ts`; in client components use `src/i18n/dates.ts`, because Chrome has no Punjabi month names.
 - Times say the part of the day instead of AM/PM, with ਵਜੇ: ਸਵੇਰੇ 9 ਵਜੇ (9 AM), ਦੁਪਹਿਰ 1 ਵਜੇ, ਸ਼ਾਮ 5 ਵਜੇ, ਰਾਤ 9 ਵਜੇ. Ranges: "ਸਵੇਰੇ 9 ਵਜੇ ਤੋਂ ਰਾਤ 9 ਵਜੇ ਤੱਕ". See `src/lib/hours.ts`.
 
 ## Punctuation and typography

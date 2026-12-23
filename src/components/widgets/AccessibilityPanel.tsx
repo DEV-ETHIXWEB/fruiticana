@@ -7,6 +7,7 @@ import Link from "@/i18n/Link";
 import { A11Y_DEFAULTS, A11Y_TOGGLES, applyA11y, onA11yChange, readA11y, TEXT_STEPS, type A11ySettings, type A11yToggle } from "@/lib/a11y";
 import { useReadAloud } from "./useReadAloud";
 import { panelClass } from "./WidgetDock";
+import { PoweredBy } from "@/components/ui/PoweredBy";
 
 const glyphs: Record<A11yToggle, React.ReactNode> = {
   contrast: <><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" /></>,
@@ -47,7 +48,7 @@ export function AccessibilityPanel({ open, onClose }: { open: boolean; onClose: 
   const step = "grid size-11 place-items-center rounded-full bg-forest font-semibold text-cream transition-colors hover:bg-leaf disabled:bg-ink/10 disabled:text-ink/45";
 
   return (
-    <section role="dialog" aria-label={a.title} hidden={!open} className={`${panelClass} left-4 lg:left-6`}>
+    <section role="dialog" aria-label={a.title} hidden={!open} className={`${panelClass.a11y}`}>
       <header className="flex items-center justify-between gap-3 bg-forest px-5 py-3.5 text-cream">
         <h2 className="font-display text-xl">{a.title}</h2>
         <button ref={first} type="button" onClick={onClose} aria-label={a.close} className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-cream/15 focus-visible:outline-turmeric">
@@ -125,6 +126,9 @@ export function AccessibilityPanel({ open, onClose }: { open: boolean; onClose: 
           <Link href="/contact" className="font-semibold text-leaf underline underline-offset-2">
             {a.helpLink}
           </Link>
+        </p>
+        <p className="mt-3 flex justify-center border-t border-ink/10 pt-3">
+          <PoweredBy label={t.common.poweredBy} />
         </p>
       </div>
     </section>

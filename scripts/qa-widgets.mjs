@@ -2,6 +2,8 @@
 //  - every setting changes the page, survives a reload and a page change, and "Reset all" undoes it
 //  - with the largest text, readable font and wide spacing no page scrolls sideways
 //  - the assistant answers, survives a page change, restarts, and says so when data can't load
+//  - closing a conversation brings one "are you still there?" bubble with a bell, which can be sent away
+//  - the Ethixweb credit is in the footer and both panels
 //  - keyboard: opening moves focus in, Escape closes and hands focus back
 //  - scrolling is native: one wheel notch lands at once
 // Usage: node scripts/qa-widgets.mjs   Env: QA_BASE (default http://localhost:4318)
@@ -109,8 +111,10 @@ async function assistant() {
   check(await box.evaluate((i) => i === document.activeElement), "CHAT opening does not focus the question field");
   const ask = async (q) => { await box.fill(q); await box.press("Enter"); await p.waitForFunction(() => document.querySelector("[role=log]")?.getAttribute("aria-busy") === "false"); await p.waitForTimeout(150); return panel(p).locator("[data-message]").last().innerText(); };
   check(/Richmond/.test(await ask("richmond hours")), "CHAT does not find Richmond");
+  check(/Yes, Richmond is open at 8 PM/.test(await ask("is it open at 8pm?")), "CHAT forgets which store we were talking about");
+  check(/2\.49/.test(await ask("how much is okra")), "CHAT does not find a price on the flyer");
   check(/14 stores/.test(await ask("surey")), "CHAT does not find Surrey from a typo");
-  check(/don’t have an answer/.test(await ask("what is the capital of france")), "CHAT does not admit what it doesn't know");
+  check(/don’t want to guess|outside what I know|don’t have an answer/.test(await ask("what is the capital of france")), "CHAT does not admit what it doesn't know");
   await ask("<img src=x onerror=alert(1)>");
   check(!(await panel(p).locator("img[src='x']").count()), "CHAT renders typed HTML");
   const n = await panel(p).locator("[data-message]").count();
@@ -130,19 +134,77 @@ async function assistant() {
   await chatBtn(g).click();
   await panel(g).getByRole("button", { name: "Find my nearest store" }).click();
   await panel(g).getByRole("button", { name: "Use my location" }).click();
-  await g.waitForTimeout(900);
+  await g.waitForTimeout(1400);
   check(/Calgary/.test(await panel(g).locator("[data-message]").last().innerText()), "CHAT nearest store from Calgary is not in Calgary");
   await g.context().close();
   // store list unavailable
   const f = await page();
-  await f.addInitScript(() => { const real = window.fetch; window.fetch = (u, o) => (String(u).includes("/api/stores") ? Promise.reject(new TypeError("offline")) : real(u, o)); });
+  await f.addInitScript(() => { const real = window.fetch; window.fetch = (u, o) => (String(u).includes("/api/assistant") ? Promise.reject(new TypeError("offline")) : real(u, o)); });
   await go(f, "/");
   await chatBtn(f).click();
   await panel(f).locator("input").fill("surrey");
   await panel(f).locator("input").press("Enter");
-  await f.waitForTimeout(700);
-  check(/can’t load the store list/.test(await panel(f).locator("[data-message]").last().innerText()), "CHAT no honest message when the store list fails");
+  await f.waitForTimeout(1100);
+  check(/can’t load our information/.test(await panel(f).locator("[data-message]").last().innerText()), "CHAT no honest message when its data fails");
   await f.context().close();
+}
+
+/** Checking in after a conversation is closed; time is fast-forwarded. */
+async function checkIn(lang) {
+  const p = await page({ viewport: { width: 390, height: 844 } });
+  await p.addInitScript(() => { window.__buzz = 0; Object.defineProperty(Navigator.prototype, "vibrate", { configurable: true, value: () => ++window.__buzz }); });
+  await p.clock.install();
+  await p.goto(base + lang, { waitUntil: "load" });
+  await p.clock.runFor(2000);
+  const bell = p.locator("[data-widget-dock] > button:nth-of-type(2) > span");
+  const text = lang ? "ਅਜੇ ਵੀ ਇੱਥੇ" : "still there";
+  const bubble = p.locator("[data-widget-dock] > div.widget-panel", { hasText: text });
+  check(await bell.count(), `CHECK-IN ${lang} no bell before the assistant is first opened`);
+  const openChat = async () => { await chatBtn(p).evaluate((b) => b.click()); await panel(p).locator("input").waitFor(); };
+  const shut = async () => { await panel(p).locator("header button").last().evaluate((b) => b.click()); };
+  await openChat();
+  check(!(await bell.count()), `CHECK-IN ${lang} the bell stays while the chat is open`);
+  await shut();
+  await p.clock.runFor(60_000);
+  check(!(await bubble.count()), `CHECK-IN ${lang} asks although nothing was said`);
+  await openChat();
+  const say = async (q) => { await panel(p).locator("input").fill(q); await panel(p).locator("form button[type=submit]").evaluate((b) => b.click()); for (let i = 0; i < 20 && (await p.locator("[role=log]").getAttribute("aria-busy")) !== "false"; i++) { await p.clock.runFor(200); await new Promise((r) => setTimeout(r, 60)); } };
+  await say("richmond");
+  await shut();
+  await p.clock.runFor(26_000);
+  check(await bubble.count(), `CHECK-IN ${lang} no bubble after a closed conversation`);
+  check(await bell.count(), `CHECK-IN ${lang} no bell with the bubble`);
+  if ((process.env.QA_BROWSER || "chromium") === "chromium") check((await p.evaluate(() => window.__buzz)) === 1, `CHECK-IN ${lang} phone does not buzz once`);
+  const box = await bubble.boundingBox();
+  check(box && box.x >= 0 && box.x + box.width <= 390, `CHECK-IN ${lang} bubble leaves the screen`);
+  await bubble.locator("button").first().evaluate((b) => b.click());
+  await p.clock.runFor(500);
+  check((await panel(p).locator("[data-message]").last().innerText()).includes(text), `CHECK-IN ${lang} its question is not in the conversation`);
+  // sent away: it does not come back
+  await say("kelowna");
+  await shut();
+  await p.clock.runFor(26_000);
+  await bubble.locator("button").last().evaluate((b) => b.click());
+  await openChat();
+  await say("calgary");
+  await shut();
+  await p.clock.runFor(120_000);
+  check(!(await bubble.count()), `CHECK-IN ${lang} returns after being sent away`);
+  await p.context().close();
+}
+
+async function credit() {
+  const p = await page();
+  for (const path of ["/", "/pa"]) {
+    await go(p, path);
+    await a11yBtn(p).click();
+    await panel(p).waitFor();
+    await chatBtn(p).click();
+    await panel(p).locator("input").waitFor();
+    const seen = await p.evaluate(() => [...document.querySelectorAll("a[href='https://www.ethixweb.com']")].map((a) => [a.closest("footer") ? "footer" : a.closest("[role=dialog]") ? "panel" : "?", a.rel, a.querySelector("img").naturalWidth > 0, a.querySelector("img").alt].join()));
+    check(seen.length === 3 && seen.filter((s) => s.startsWith("panel")).length === 2 && seen.every((s) => /noopener/.test(s) && s.endsWith("true,Ethixweb")), `CREDIT ${path}: ${seen.join(" / ")}`);
+  }
+  await p.context().close();
 }
 
 async function wheel() {
@@ -164,7 +226,7 @@ async function wheel() {
   await p.context().close();
 }
 
-await Promise.all([settings(), assistant(), wheel(), ...[[1920, 1000], [1440, 900], [1024, 768], [390, 844], [340, 700]].map(largest)]);
+await Promise.all([settings(), assistant(), checkIn(""), checkIn("/pa"), credit(), wheel(), ...[[1920, 1000], [1440, 900], [1024, 768], [390, 844], [340, 700]].map(largest)]);
 await browser.close();
 console.log(problems.join("\n") || "no problems");
 console.log(`\naccessibility panel, assistant and scrolling: ${problems.length} problems`);

@@ -9,7 +9,7 @@
 import { createReadStream } from "node:fs";
 import { basename, join } from "node:path";
 import { createClient } from "next-sanity";
-import { campaigns, flyers, pages, photos, posts, promos, settings, stores, videos } from "../src/lib/content/seed";
+import { campaigns, flyers, flyerSpecials, pages, photos, posts, promos, settings, stores, videos } from "../src/lib/content/seed";
 import { pa } from "../src/lib/content/seed/pa";
 import type { Img } from "../src/lib/content/types";
 
@@ -60,7 +60,7 @@ async function main() {
   }
 
   for (const f of flyers) {
-    tx.createOrReplace({ _id: `flyer.${f.region}`, _type: "flyer", region: f.region, label: f.label, image: await image(f.image), pa: { label: pa.flyers[f.region].label, imageAlt: pa.flyers[f.region].alt } });
+    tx.createOrReplace({ _id: `flyer.${f.region}`, _type: "flyer", region: f.region, label: f.label, validFrom: f.validFrom, validTo: f.validTo, specialsList: flyerSpecials, image: await image(f.image), pa: { label: pa.flyers[f.region].label, imageAlt: pa.flyers[f.region].alt } });
   }
 
   for (const [i, c] of campaigns.entries()) {

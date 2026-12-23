@@ -6,7 +6,7 @@
  * next/og (satori) has no complex-script shaping, so Gurmukhi vowel signs and conjuncts
  * would come out in the wrong place. Chromium shapes them correctly, so the Punjabi cards are
  * drawn here with the site's own fonts (the Noto Gurmukhi files next/font put in .next) and
- * saved to public/og/pa/. The opengraph-image routes serve these for /pa pages and fall back
+ * saved to public/og/pa/. The opengraph-image and /share routes serve these for /pa pages and fall back
  * to the English card when a file is missing (for example a store added later in Sanity).
  * Re-run after changing the Punjabi hero line, store hours or the store list.
  */

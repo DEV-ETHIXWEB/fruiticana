@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/storefinde
     title: t.stores.metaTitle(title(s, t.stores.headOfficeTitle)),
     description: facts.length + tagline.length <= 160 ? facts + tagline : facts,
     path: `/storefinder/${s.slug}`,
-    image: false,
+    image: { url: `/share/${lang}/${s.slug}.png`, width: 1200, height: 630, alt: t.stores.ogAlt },
     absoluteTitle: true,
   });
 }
