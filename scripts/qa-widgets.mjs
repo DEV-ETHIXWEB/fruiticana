@@ -3,7 +3,8 @@
 //  - with the largest text, readable font and wide spacing no page scrolls sideways
 //  - the assistant answers, survives a page change, restarts, and says so when data can't load
 //  - closing a conversation brings one "are you still there?" bubble with a bell, which can be sent away
-//  - the Ethixweb credit is in the footer and both panels
+//  - the Ethixweb credit is nowhere (or, with QA_CREDIT=1, in the footer and both panels)
+//  - phones and tablets: every floating button is at least 44px, none overlap, all sit on screen
 //  - keyboard: opening moves focus in, Escape closes and hands focus back
 //  - scrolling is native: one wheel notch lands at once
 // Usage: node scripts/qa-widgets.mjs   Env: QA_BASE (default http://localhost:4318)
@@ -202,9 +203,70 @@ async function credit() {
     await chatBtn(p).click();
     await panel(p).locator("input").waitFor();
     const seen = await p.evaluate(() => [...document.querySelectorAll("a[href='https://www.ethixweb.com']")].map((a) => [a.closest("footer") ? "footer" : a.closest("[role=dialog]") ? "panel" : "?", a.rel, a.querySelector("img").naturalWidth > 0, a.querySelector("img").alt].join()));
+    if (process.env.QA_CREDIT !== "1") {
+      const text = await p.evaluate(() => /ethixweb/i.test(document.body.innerText) || !!document.querySelector("[src*=ethixweb],[href*=ethixweb]"));
+      check(!seen.length && !text, `CREDIT ${path}: still shown`);
+      for (const q of ["who made this website", "ethixweb"]) {
+        await panel(p).locator("input").fill(q);
+        await panel(p).locator("input").press("Enter");
+        await p.waitForTimeout(1500);
+        const answer = await panel(p).evaluate((el) => el.innerText.replace(/(who made this website|^ethixweb$)/gim, ""));
+        check(!/ethixweb/i.test(answer), `CREDIT ${path}: the assistant names the agency for "${q}"`);
+      }
+      continue;
+    }
     check(seen.length === 3 && seen.filter((s) => s.startsWith("panel")).length === 2 && seen.every((s) => /noopener/.test(s) && s.endsWith("true,Ethixweb")), `CREDIT ${path}: ${seen.join(" / ")}`);
   }
   await p.context().close();
+}
+
+/** What a thumb has to hit on a phone or tablet: big enough, apart from each other, on screen. */
+async function thumbs() {
+  for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], [768, 1024], [1023, 700]]) {
+    const p = await page({ viewport: { width, height }, hasTouch: true });
+    for (const path of ["/", "/pa"]) {
+      await go(p, path);
+      const at = `THUMB ${width} ${path}`;
+      check(await p.evaluate(() => document.querySelector("[data-qa-rail=quick]").inert), `${at}: quick buttons over the hero`);
+      await p.evaluate(() => scrollTo({ top: innerHeight * 1.5, behavior: "instant" }));
+      await p.waitForTimeout(900);
+      const boxes = await p.evaluate(() =>
+        [...document.querySelectorAll("[data-qa-rail=quick] a, [data-lang-rail] a, [data-widget-dock] > button, .site-header a[hreflang], [data-nav-toggle]")]
+          .map((el) => ({ el, b: el.getBoundingClientRect() }))
+          .filter(({ b }) => b.width)
+          .map(({ el, b }) => {
+            const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+            const cut = [...el.querySelectorAll("span")].some((s) => getComputedStyle(s).textOverflow === "ellipsis" && s.scrollWidth > s.clientWidth);
+            return { name: (el.getAttribute("aria-label") || el.innerText).trim(), x: b.x, y: b.y, r: b.right, b: b.bottom, w: b.width, h: b.height, hit: el.contains(hit), cut };
+          }),
+      );
+      check(boxes.length === 6, `${at}: ${boxes.length} buttons (${boxes.map((b) => b.name).join()})`);
+      for (const b of boxes) {
+        check(b.w >= 43.9 && b.h >= 43.9, `${at}: "${b.name}" is ${Math.round(b.w)}x${Math.round(b.h)}`);
+        check(b.x >= 0 && b.y >= 0 && b.r <= width && b.b <= height, `${at}: "${b.name}" is off screen`);
+        check(b.hit, `${at}: "${b.name}" is covered`);
+        check(!b.cut, `${at}: "${b.name}" is cut short`);
+        for (const o of boxes) if (o !== b) check(o.r + 7 <= b.x || b.r + 7 <= o.x || o.b <= b.y || b.b <= o.y, `${at}: "${b.name}" is too close to "${o.name}"`);
+      }
+      if (path === "/" && width === 390) {
+        await p.locator("[data-qa-rail=quick] a").first().tap();
+        await p.waitForURL("**/flyers");
+        await go(p, "/");
+        await p.evaluate(() => scrollTo({ top: innerHeight * 1.5, behavior: "instant" }));
+        await p.waitForTimeout(900);
+        await p.locator("[data-qa-rail=quick] a").nth(1).tap();
+        await p.waitForURL("**/storefinder");
+        await p.waitForTimeout(3000); // leaving at once cancels its preloads, which Safari logs as errors
+        await go(p, "/");
+      }
+      for (let i = 0; i < 3; i++) {
+        await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+        await p.waitForTimeout(500);
+      }
+      check(await p.evaluate(() => document.querySelector("[data-qa-rail=quick]").inert), `${at}: quick buttons over the footer`);
+    }
+    await p.context().close();
+  }
 }
 
 async function wheel() {
@@ -226,7 +288,7 @@ async function wheel() {
   await p.context().close();
 }
 
-await Promise.all([settings(), assistant(), checkIn(""), checkIn("/pa"), credit(), wheel(), ...[[1920, 1000], [1440, 900], [1024, 768], [390, 844], [340, 700]].map(largest)]);
+await Promise.all([settings(), assistant(), checkIn(""), checkIn("/pa"), credit(), thumbs(), wheel(), ...[[1920, 1000], [1440, 900], [1024, 768], [390, 844], [340, 700]].map(largest)]);
 await browser.close();
 console.log(problems.join("\n") || "no problems");
 console.log(`\naccessibility panel, assistant and scrolling: ${problems.length} problems`);

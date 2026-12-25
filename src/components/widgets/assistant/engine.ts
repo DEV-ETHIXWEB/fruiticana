@@ -5,7 +5,7 @@ import { cityPath } from "@/lib/cities";
 import type { AssistantData, AssistantStore, FlyerRegion, Special } from "@/lib/content/types";
 import { distanceKm, POSTAL_FULL_RE } from "@/lib/geo";
 import { formatHours, formatTime, openState } from "@/lib/hours";
-import { telHref } from "@/lib/site";
+import { agencyCredit, telHref } from "@/lib/site";
 import { almost, ASKED, content, mentions, normalize, read, respell, stem, WORDS, type Topic } from "./language";
 import { amount, findSpecials, isProductWord, productWords } from "./prices";
 
@@ -248,7 +248,7 @@ function understand(question: string, q: string, ctx: Context): Answer {
   const namesProduct = products.items.length > 0 || isProductWord(q);
   const forStores = named.length ? named : recalled;
 
-  if (says("maker")) return plain("maker", a.maker, { links: [link("Ethixweb", "https://www.ethixweb.com")] });
+  if (agencyCredit && says("maker")) return plain("maker", a.maker, { links: [link("Ethixweb", "https://www.ethixweb.com")] });
   if (!named.length && !namesProduct && says("bot")) return plain("bot", a.bot, { links: [callOffice], chips: starterChips(t).slice(0, 3) });
   if (says("abuse") && !says("feedback")) return plain("sorry", a.sorry, { links: [callOffice, writeUs] });
   if (says("help") && content(q).length <= 2) return plain("help", a.help, { chips: starterChips(t) });

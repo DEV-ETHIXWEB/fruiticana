@@ -1,3 +1,5 @@
+// (From 1024px, where they are tabs on the edges. Below that the quick links are a bottom bar like the
+// help buttons, and page content scrolls under it: qa-widgets.mjs checks their size and spacing.)
 // Checks that the sticky language tab (right edge) and the homepage's Weekly Specials / Store
 // Locations tabs (left edge, shown once scrolled past the hero) never sit on top of a link, button,
 // form field or any visible text: on every sitemap page (both languages), at four viewports, scrolled top to bottom.
@@ -7,7 +9,7 @@ import { chromium } from "playwright";
 const base = process.env.QA_BASE || "http://localhost:4318";
 const xml = await (await fetch(`${base}/sitemap.xml`)).text();
 const routes = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-const viewports = [[1440, 900], [1280, 800], [768, 1024], [390, 844]];
+const viewports = [[1440, 900], [1280, 800], [1024, 768], [1399, 900]];
 const browser = await chromium.launch();
 let total = 0;
 // viewports side by side, each split in two, so the whole site takes minutes rather than an hour

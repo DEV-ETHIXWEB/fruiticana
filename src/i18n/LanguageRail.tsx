@@ -34,9 +34,8 @@ function Option({ option, current, onPick }: { option: (typeof options)[number];
   );
 }
 
-/* Narrow screens: one slim vertical tab naming the other language, sized to the page gutter
-   (container-x: 20px phone, 32px tablet, 48px laptop) so it never covers content:
-   20px phone, 24px tablet, 44px from 1024px. scripts/qa-rail.mjs checks this on every page. */
+/* Laptops (1024-1399px): one vertical tab naming the other language, 44px wide to fit the page
+   gutter so it never covers content. scripts/qa-rail.mjs checks this on every page. */
 function SlimTab({ target }: { target: (typeof options)[number] }) {
   const { href, onClick } = useLanguageLink(target.lang);
   return (
@@ -46,12 +45,12 @@ function SlimTab({ target }: { target: (typeof options)[number] }) {
       lang={target.lang}
       aria-label={target.name}
       onClick={onClick}
-      className="lang-tab flex w-5 flex-col items-center gap-2 rounded-l-xl border border-r-0 border-forest/20 bg-turmeric py-3 text-forest shadow-[0_10px_28px_-6px_rgba(9,40,26,0.6)] transition-[background-color,transform] duration-300 hover:bg-[#ffe03a] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:w-6 lg:w-11 lg:rounded-l-2xl lg:pt-2 lg:pb-3"
+      className="lang-tab flex w-11 flex-col items-center gap-2 rounded-l-2xl border border-r-0 border-forest/20 bg-turmeric pt-2 pb-3 text-forest shadow-[0_10px_28px_-6px_rgba(9,40,26,0.6)] transition-[background-color,scale] duration-300 hover:bg-[#ffe03a] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
     >
-      <span aria-hidden className="hidden size-6 place-items-center lg:grid rounded-full bg-forest text-[0.75rem] leading-none font-bold text-cream">
+      <span aria-hidden className="grid size-6 place-items-center rounded-full bg-forest text-[0.75rem] leading-none font-bold text-cream">
         {target.lang === "en" ? "A" : "ਅ"}
       </span>
-      <span className="text-[0.72rem] leading-none sm:text-[0.78rem] font-semibold [writing-mode:vertical-rl] lg:text-[0.85rem]">{target.lang === "en" ? "English" : target.label}</span>
+      <span className="text-[0.85rem] leading-none font-semibold [writing-mode:vertical-rl]">{target.lang === "en" ? "English" : target.label}</span>
     </a>
   );
 }
@@ -59,8 +58,9 @@ function SlimTab({ target }: { target: (typeof options)[number] }) {
 /**
  * Language toggle pinned to the right edge of every page, so a visitor can switch between
  * English and Punjabi from anywhere without scrolling back to the header. Both languages are
- * named in their own script; the current one is highlighted (1400px and wider; narrower
- * screens get a slim tab). Sits under the header, menu and
+ * named in their own script; the current one is highlighted (1400px and wider; laptops get a
+ * single tab). Phones and tablets have no room at the edge for a tab a thumb can hit, so there
+ * the language button in the header, which never scrolls away, does the job. Sits under the header, menu and
  * flyer viewer (z-30), and is left out of print.
  */
 export function LanguageRail() {
@@ -70,7 +70,7 @@ export function LanguageRail() {
   if (!punjabiLive) return null;
   const index = options.findIndex((o) => o.lang === picked);
   return (
-    <nav aria-label={t.language.rail} data-qa-i18n-skip data-lang-rail className="fixed top-1/2 right-0 z-30 -translate-y-1/2 print:hidden">
+    <nav aria-label={t.language.rail} data-qa-i18n-skip data-lang-rail className="fixed top-1/2 right-0 z-30 hidden -translate-y-1/2 lg:block print:hidden">
       <div className="min-[1400px]:hidden">
         <SlimTab target={options.find((o) => o.lang !== lang)!} />
       </div>

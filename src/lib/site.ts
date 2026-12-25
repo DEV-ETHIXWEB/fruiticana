@@ -9,6 +9,12 @@ export const telHref = (phone: string) => {
   return `tel:+1${digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits}`;
 };
 
+/**
+ * "Powered by Ethixweb" in the footer, the assistant and the accessibility panel, and the
+ * assistant's answer naming who built the site. Off until Fruiticana has agreed to it.
+ */
+export const agencyCredit: boolean = false;
+
 export const absoluteUrl = (path = "/") => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
 /** Site navigation. Labels and blurbs live in the dictionaries (`nav` / `navBlurb`), keyed by id. */

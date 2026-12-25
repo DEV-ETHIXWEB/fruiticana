@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useI18n } from "@/i18n/I18nProvider";
 import Link from "@/i18n/Link";
 import { A11Y_DEFAULTS, A11Y_TOGGLES, applyA11y, onA11yChange, readA11y, TEXT_STEPS, type A11ySettings, type A11yToggle } from "@/lib/a11y";
+import { agencyCredit } from "@/lib/site";
 import { useReadAloud } from "./useReadAloud";
 import { panelClass } from "./WidgetDock";
 import { PoweredBy } from "@/components/ui/PoweredBy";
@@ -127,9 +128,11 @@ export function AccessibilityPanel({ open, onClose }: { open: boolean; onClose: 
             {a.helpLink}
           </Link>
         </p>
-        <p className="mt-3 flex justify-center border-t border-ink/10 pt-3">
-          <PoweredBy label={t.common.poweredBy} />
-        </p>
+        {agencyCredit && (
+          <p className="mt-3 flex justify-center border-t border-ink/10 pt-3">
+            <PoweredBy label={t.common.poweredBy} />
+          </p>
+        )}
       </div>
     </section>
   );

@@ -7,7 +7,7 @@ import Link from "@/i18n/Link";
 import { prefersStill } from "@/lib/a11y";
 import { formatKm } from "@/lib/geo";
 import { formatHours, openState } from "@/lib/hours";
-import { telHref } from "@/lib/site";
+import { agencyCredit, telHref } from "@/lib/site";
 import { track } from "@/lib/track";
 import { PoweredBy } from "@/components/ui/PoweredBy";
 import type { Locale } from "@/i18n/config";
@@ -289,7 +289,7 @@ export function AssistantPanel({ open, onClose, phone, nudges, onAsk }: { open: 
         </div>
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 text-[0.75rem] text-muted">
           <p>{a.privacy}</p>
-          <PoweredBy label={t.common.poweredBy} />
+          {agencyCredit && <PoweredBy label={t.common.poweredBy} />}
         </div>
       </form>
     </section>

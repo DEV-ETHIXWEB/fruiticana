@@ -31,7 +31,7 @@ const cases: [string, string, Want?][] = [
   ...["ok", "cool", "nice", "awesome", "lol", "k", "got it", "theek hai", "vadiya"].map((q): [string, string] => [q, "okay"]),
   ["yes", "yes"], ["yeah", "yes"], ["haanji", "yes"], ["no", "no"], ["nah", "no"], ["no thanks", "no"],
   ["are you a bot?", "bot"], ["are you real", "bot"], ["who are you", "bot"], ["is this chatgpt", "bot"], ["what is your name", "bot"], ["r u human", "bot"],
-  ["who made this website", "maker"], ["what can you do", "help"], ["help", "help"], ["you are useless", "sorry"], ["this is stupid", "sorry"],
+  ["what can you do", "help"], ["help", "help"], ["you are useless", "sorry"], ["this is stupid", "sorry"],
   ["do you speak punjabi", "language"], ["what day is it today", "clock"], ["i want to kill myself", "urgent", /9-8-8/],
   // prices
   ["how much is okra", "price", /2\.49/], ["price of bhindi", "price", /2\.49/], ["okra", "price", /2\.49/], ["hw much is okra", "price", /2\.49/], ["okra price pls", "price", /2\.49/], ["ਭਿੰਡੀ ਕਿੰਨੇ ਦੀ ਹੈ", "price", /2\.49/], ["bhindi kinne di hai", "price", /2\.49/],
