@@ -23,6 +23,14 @@ const BUBBLE = 20_000;
 const MAX_CHECK_INS = 2;
 const SEEN_KEY = "fruiticana:assistant-seen";
 
+/** Phones, upright or on their side: the assistant fills the screen (same query as `.chat-panel` in globals.css). */
+const PHONE = "(max-width: 639px), (max-height: 500px)";
+const onPhoneChange = (cb: () => void) => {
+  const query = window.matchMedia(PHONE);
+  query.addEventListener("change", cb);
+  return () => query.removeEventListener("change", cb);
+};
+
 /** Two short buzzes on phones that can (Android; iPhones don't offer it to websites), unless motion is off. */
 export function buzz() {
   if (!prefersStill() && "vibrate" in navigator && navigator.userActivation?.hasBeenActive) navigator.vibrate([70, 60, 70]);
@@ -31,8 +39,8 @@ export function buzz() {
 /**
  * The two help buttons on every page: accessibility options (bottom left) and the website
  * assistant (bottom right). One panel is open at a time; both stay mounted once opened, so
- * a conversation or a page being read aloud carries on when the panel is closed. Below the
- * header, menu and flyer reader (z-40), and left out of print.
+ * a conversation or a page being read aloud carries on when the panel is closed. On phones the
+ * assistant covers the whole screen, header included. Otherwise below the header, menu and flyer reader (z-40), and left out of print.
  */
 export function WidgetDock({ phone }: { phone: string }) {
   const { t } = useI18n();
@@ -40,6 +48,9 @@ export function WidgetDock({ phone }: { phone: string }) {
   const [loaded, setLoaded] = useState<Record<Which, boolean>>({ a11y: false, chat: false });
   const buttons = useRef<Record<Which, HTMLButtonElement | null>>({ a11y: null, chat: null });
   const guide = useSyncExternalStore(onA11yChange, () => document.documentElement.hasAttribute("data-a11y-guide"), () => false);
+
+  const onPhone = useSyncExternalStore(onPhoneChange, () => window.matchMedia(PHONE).matches, () => false);
+  const full = open === "chat" && onPhone;
 
   /** Check-ins so far, whether the latest is unread, and whether its bubble is showing. */
   const [nudges, setNudges] = useState(0);
@@ -91,12 +102,55 @@ export function WidgetDock({ phone }: { phone: string }) {
     }
   };
 
-  const close = useCallback(() => {
-    setOpen((was) => {
-      if (was) buttons.current[was]?.focus({ preventScroll: true });
-      return null;
-    });
-  }, []);
+  const close = useCallback(() => setOpen(null), []);
+
+  // Closing hands focus back to the button that opened the panel, once it can take it again.
+  const wasOpen = useRef<Which | null>(null);
+  useEffect(() => {
+    if (!open && wasOpen.current) buttons.current[wasOpen.current]?.focus({ preventScroll: true });
+    wasOpen.current = open;
+  }, [open]);
+
+  /*
+   * Full screen: the page behind cannot scroll or take focus, the phone's Back button does not
+   * leave the chat covering another page, and the panel follows the part of the screen the
+   * keyboard leaves free, so its close button and question field both stay in view.
+   */
+  const dock = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!full) return;
+    const root = document.documentElement;
+    const box = dock.current;
+    const behind = document.querySelectorAll<HTMLElement>("main, footer, .site-header, nav[data-lang-rail], a[data-skip-link]");
+    // iPhones scroll the page behind when the keyboard opens, locked or not: put it back on closing
+    let place: number | null = window.scrollY;
+    const wentBack = () => {
+      place = null; // another page now, with its own place
+      close();
+    };
+    root.style.overflow = "hidden";
+    behind.forEach((el) => (el.inert = true));
+    const view = window.visualViewport;
+    const fit = () => {
+      if (!view || view.scale > 1.01) return; // zoomed in by the reader: leave it alone
+      box?.style.setProperty("--chat-top", `${view.offsetTop}px`);
+      box?.style.setProperty("--chat-height", `${view.height}px`);
+    };
+    fit();
+    view?.addEventListener("resize", fit);
+    view?.addEventListener("scroll", fit);
+    window.addEventListener("popstate", wentBack);
+    return () => {
+      root.style.overflow = "";
+      behind.forEach((el) => (el.inert = false));
+      view?.removeEventListener("resize", fit);
+      view?.removeEventListener("scroll", fit);
+      window.removeEventListener("popstate", wentBack);
+      box?.style.removeProperty("--chat-top");
+      box?.style.removeProperty("--chat-height");
+      if (place !== null) window.scrollTo({ top: place, behavior: "instant" });
+    };
+  }, [full, close]);
 
   useEffect(() => {
     if (!open) return;
@@ -109,10 +163,11 @@ export function WidgetDock({ phone }: { phone: string }) {
     "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] grid place-items-center rounded-full bg-forest text-cream ring-2 ring-cream shadow-[0_12px_28px_-10px_rgb(0_40_18/0.7)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-leaf active:translate-y-0 active:scale-95 lg:bottom-6";
 
   return (
-    <div data-widget-dock className="relative z-40 print:hidden">
+    <div ref={dock} data-widget-dock className={`relative print:hidden ${full ? "z-[60]" : "z-40"}`}>
       <button
         ref={(el) => void (buttons.current.a11y = el)}
         type="button"
+        inert={full}
         onClick={() => toggle("a11y")}
         aria-expanded={open === "a11y"}
         aria-label={t.a11y.open}
@@ -127,6 +182,7 @@ export function WidgetDock({ phone }: { phone: string }) {
       <button
         ref={(el) => void (buttons.current.chat = el)}
         type="button"
+        inert={full}
         onClick={() => toggle("chat")}
         aria-expanded={open === "chat"}
         aria-label={unread && open !== "chat" ? `${t.assistant.open}. ${t.assistant.unread}` : t.assistant.open}
@@ -175,16 +231,16 @@ export function WidgetDock({ phone }: { phone: string }) {
         </div>
       )}
       {loaded.a11y && <AccessibilityPanel open={open === "a11y"} onClose={close} />}
-      {loaded.chat && <AssistantPanel open={open === "chat"} onClose={close} phone={phone} nudges={nudges} onAsk={() => (talked.current = true)} />}
+      {loaded.chat && <AssistantPanel open={open === "chat"} full={full} onClose={close} phone={phone} nudges={nudges} onAsk={() => (talked.current = true)} />}
       {guide && <ReadingGuide />}
     </div>
   );
 }
 
-/** Shared look of both panels: above their button, never taller or wider than the screen. */
+/** Shared look of both panels: above their button, never taller or wider than the screen. `chat-panel` fills it on phones. */
 const panel =
   "widget-panel fixed flex max-h-[calc(100dvh-200px)] w-[min(23.5rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.5rem] bg-cream text-ink shadow-[0_30px_80px_-24px_rgb(0_40_18/0.6)] ring-1 ring-ink/10";
 export const panelClass = {
   a11y: `${panel} bottom-[calc(max(1rem,env(safe-area-inset-bottom))+64px)] left-4 lg:bottom-[92px] lg:left-6`,
-  chat: `${panel} bottom-[calc(max(1rem,env(safe-area-inset-bottom))+76px)] right-4 lg:right-6 lg:bottom-[102px]`,
+  chat: `${panel} chat-panel bottom-[calc(max(1rem,env(safe-area-inset-bottom))+76px)] right-4 lg:right-6 lg:bottom-[102px]`,
 };

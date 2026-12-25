@@ -653,6 +653,10 @@ html[data-a11y-cursor] :is(a, button, summary, label, [role="button"]) * { curso
 
 /* Help panels (components/widgets): rise in from their button; opacity and transform only. */
 .widget-panel[hidden] { display: none; }
+/* The assistant fills a phone's screen; the two sizes are kept up to date while the keyboard is open (WidgetDock). */
+@media (max-width: 639px), (max-height: 500px) {
+  .chat-panel { inset: var(--chat-top, 0px) 0 auto; width: 100%; height: var(--chat-height, 100dvh); max-height: none; border-radius: 0; box-shadow: none; }
+}
 .widget-panel { animation: widget-in 0.35s var(--ease-out-expo); }
 .widget-message { animation: widget-in 0.3s var(--ease-out-expo); }
 .widget-dot { animation: widget-dot 0.9s ease-in-out infinite; }

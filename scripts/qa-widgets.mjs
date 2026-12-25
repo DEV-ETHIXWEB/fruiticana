@@ -5,6 +5,7 @@
 //  - closing a conversation brings one "are you still there?" bubble with a bell, which can be sent away
 //  - the Ethixweb credit is nowhere (or, with QA_CREDIT=1, in the footer and both panels)
 //  - phones and tablets: every floating button is at least 44px, none overlap, all sit on screen
+//  - on phones the assistant fills the screen, closes from the top, and carries on where it stopped
 //  - keyboard: opening moves focus in, Escape closes and hands focus back
 //  - scrolling is native: one wheel notch lands at once
 // Usage: node scripts/qa-widgets.mjs   Env: QA_BASE (default http://localhost:4318)
@@ -220,6 +221,66 @@ async function credit() {
   await p.context().close();
 }
 
+/** Phones: the assistant covers everything, can be reset and closed from the top, and keeps the conversation. */
+async function fullScreen() {
+  for (const [width, height, path, full] of [[390, 844, "/", true], [390, 844, "/pa", true], [320, 568, "/flyers", true], [844, 390, "/", true], [768, 1024, "/", false], [1440, 900, "/", false]]) {
+    const at = `FULL ${width}x${height} ${path}`;
+    const p = await page({ viewport: { width, height }, hasTouch: true });
+    await go(p, path);
+    await p.evaluate(() => scrollTo({ top: 300, behavior: "instant" }));
+    await p.waitForTimeout(500);
+    await chatBtn(p).tap();
+    await panel(p).locator("input").waitFor();
+    await p.waitForTimeout(700);
+    const look = () =>
+      p.evaluate(() => {
+        const box = document.querySelector("[data-widget-dock] [role=dialog]:not([hidden])");
+        const r = box.getBoundingClientRect();
+        const on = [[3, 3], [innerWidth - 3, 3], [3, innerHeight - 3], [innerWidth - 3, innerHeight - 3], [innerWidth / 2, 30]].every(([x, y]) => box.contains(document.elementFromPoint(x, y)));
+        const inside = [...box.querySelectorAll("header button, form input, form button")].every((e) => { const b = e.getBoundingClientRect(); return b.width >= 43.9 && b.height >= 43.9 && b.top >= 0 && b.bottom <= innerHeight && b.right <= innerWidth; });
+        return { fills: r.x === 0 && r.y === 0 && r.width === innerWidth && Math.abs(r.height - innerHeight) < 1.5 && on, inside, modal: box.ariaModal === "true", locked: document.documentElement.style.overflow === "hidden", inert: document.querySelector("main").inert && document.querySelector(".site-header").inert, wide: document.documentElement.scrollWidth - innerWidth };
+      });
+    const s = await look();
+    for (const k of ["fills", "modal", "locked", "inert"]) check(!!s[k] === full, `${at}: ${k} is ${s[k]}`);
+    check(s.inside && s.wide <= 1, `${at}: a control is too small or off screen`);
+    const count = () => p.locator("[role=log] [data-message]").count();
+    await panel(p).locator("input").fill("richmond hours");
+    await panel(p).locator("form button[type=submit]").tap();
+    await p.waitForFunction(() => document.querySelector("[role=log]").getAttribute("aria-busy") === "false" && document.querySelectorAll("[role=log] [data-message]").length > 2);
+    const said = await count();
+    if (full) await p.evaluate(() => scrollTo({ top: 900, behavior: "instant" })); // what an iPhone does when its keyboard opens
+    await panel(p).locator("header button").last().tap();
+    await p.waitForTimeout(400);
+    const back = await p.evaluate(() => ({ shut: !document.querySelector("[data-widget-dock] [role=dialog]:not([hidden])"), free: !document.querySelector("main").inert && !document.querySelector(".site-header").inert && !document.documentElement.style.overflow, y: scrollY, focus: document.activeElement === document.querySelectorAll("[data-widget-dock] > button")[1] }));
+    check(back.shut && back.free && back.focus && Math.abs(back.y - 300) < 3, `${at}: closing leaves ${JSON.stringify(back)}`);
+    await chatBtn(p).tap();
+    await p.waitForTimeout(400);
+    check((await count()) === said, `${at}: the conversation is lost on reopening`);
+    await panel(p).locator("header button").first().tap();
+    await p.waitForTimeout(300);
+    check((await count()) === 1 && (await panel(p).count()) === 1, `${at}: reset does not start a new conversation`);
+    if (full) {
+      // a link in an answer opens its page with the chat out of the way
+      await panel(p).locator("input").fill("are you hiring");
+      await panel(p).locator("form button[type=submit]").tap();
+      const link = panel(p).locator("a[href$='/employment']").first();
+      await link.waitFor();
+      await link.tap();
+      await p.waitForURL("**/employment");
+      await p.waitForTimeout(600);
+      check(!(await panel(p).count()) && !(await p.evaluate(() => document.querySelector("main").inert || document.documentElement.style.overflow)), `${at}: the chat covers the page it linked to`);
+      // the phone's Back button
+      await chatBtn(p).tap();
+      await p.waitForTimeout(400);
+      await p.goBack();
+      await p.waitForTimeout(1500);
+      check(!(await panel(p).count()) && !(await p.evaluate(() => document.querySelector("main").inert)), `${at}: Back leaves the chat over another page`);
+    }
+    await p.waitForTimeout(2500);
+    await p.context().close();
+  }
+}
+
 /** What a thumb has to hit on a phone or tablet: big enough, apart from each other, on screen. */
 async function thumbs() {
   for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], [768, 1024], [1023, 700]]) {
@@ -249,14 +310,19 @@ async function thumbs() {
         for (const o of boxes) if (o !== b) check(o.r + 7 <= b.x || b.r + 7 <= o.x || o.b <= b.y || b.b <= o.y, `${at}: "${b.name}" is too close to "${o.name}"`);
       }
       if (path === "/" && width === 390) {
-        await p.locator("[data-qa-rail=quick] a").first().tap();
-        await p.waitForURL("**/flyers");
+        // tapped by position: Firefox's driver sometimes waits forever for a page that has long finished loading
+        const opens = async (n, to) => {
+          const [x, y] = await p.evaluate((i) => { const b = document.querySelectorAll("[data-qa-rail=quick] a")[i].getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, n);
+          await p.touchscreen.tap(x, y);
+          for (let i = 0; i < 100 && (await p.evaluate(() => location.pathname)) !== to; i++) await new Promise((r) => setTimeout(r, 50));
+          check((await p.evaluate(() => location.pathname)) === to, `${at}: tapping a quick button does not open ${to}`);
+          await p.waitForTimeout(3000); // leaving at once cancels its preloads, which Safari logs as errors
+        };
+        await opens(0, "/flyers");
         await go(p, "/");
         await p.evaluate(() => scrollTo({ top: innerHeight * 1.5, behavior: "instant" }));
         await p.waitForTimeout(900);
-        await p.locator("[data-qa-rail=quick] a").nth(1).tap();
-        await p.waitForURL("**/storefinder");
-        await p.waitForTimeout(3000); // leaving at once cancels its preloads, which Safari logs as errors
+        await opens(1, "/storefinder");
         await go(p, "/");
       }
       for (let i = 0; i < 3; i++) {
@@ -288,7 +354,7 @@ async function wheel() {
   await p.context().close();
 }
 
-await Promise.all([settings(), assistant(), checkIn(""), checkIn("/pa"), credit(), thumbs(), wheel(), ...[[1920, 1000], [1440, 900], [1024, 768], [390, 844], [340, 700]].map(largest)]);
+await Promise.all([settings(), assistant(), checkIn(""), checkIn("/pa"), credit(), thumbs(), fullScreen(), wheel(), ...[[1920, 1000], [1440, 900], [1024, 768], [390, 844], [340, 700]].map(largest)]);
 await browser.close();
 console.log(problems.join("\n") || "no problems");
 console.log(`\naccessibility panel, assistant and scrolling: ${problems.length} problems`);

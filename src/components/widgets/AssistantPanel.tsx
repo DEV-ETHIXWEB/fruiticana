@@ -41,9 +41,11 @@ function loadData(lang: Locale) {
   return data;
 }
 
+const byTouch = () => window.matchMedia("(pointer: coarse)").matches;
+
 const directions = (s: AssistantStore) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`Fruiticana ${s.street}, ${s.locality}, ${s.province}`)}`;
 
-export function AssistantPanel({ open, onClose, phone, nudges, onAsk }: { open: boolean; onClose: () => void; phone: string; nudges: number; onAsk: () => void }) {
+export function AssistantPanel({ open, full, onClose, phone, nudges, onAsk }: { open: boolean; full: boolean; onClose: () => void; phone: string; nudges: number; onAsk: () => void }) {
   const { t, lang } = useI18n();
   const a = t.assistant;
   const welcome = (): Message => ({ id: 0, from: "bot", reply: { topic: "welcome", text: a.welcome, chips: starterChips(t) } });
@@ -62,7 +64,7 @@ export function AssistantPanel({ open, onClose, phone, nudges, onAsk }: { open: 
     if (!open) return;
     void loadData(lang).catch(() => {});
     // on a phone, focusing the field would throw the keyboard over the suggestions
-    const target = window.matchMedia("(pointer: coarse)").matches ? closeButton.current : input.current;
+    const target = byTouch() ? closeButton.current : input.current;
     target?.focus({ preventScroll: true });
   }, [open, lang]);
 
@@ -157,17 +159,17 @@ export function AssistantPanel({ open, onClose, phone, nudges, onAsk }: { open: 
     memory.current = newMemory();
     setMessages([welcome()]);
     setDraft("");
-    input.current?.focus({ preventScroll: true });
+    if (!byTouch()) input.current?.focus({ preventScroll: true });
   };
 
-  /** Following a link on a phone closes the panel, which would otherwise cover the page it opened. */
-  const followed = () => window.matchMedia("(max-width: 639px)").matches && onClose();
+  /** Following a link on a phone closes the chat, which would otherwise cover the page it opened. */
+  const followed = () => full && onClose();
 
   const lastId = messages.at(-1)?.id;
   const bubble = "max-w-[88%] rounded-2xl px-4 py-2.5 text-[0.95rem] leading-relaxed whitespace-pre-line";
 
   return (
-    <section role="dialog" aria-label={a.title} hidden={!open} className={`${panelClass.chat} h-[36rem]`}>
+    <section role="dialog" aria-modal={full || undefined} aria-label={a.title} hidden={!open} className={`${panelClass.chat} h-[36rem]`}>
       <header className="flex shrink-0 items-center gap-3 bg-forest py-3 pr-3 pl-4 text-cream">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-cream">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -177,15 +179,13 @@ export function AssistantPanel({ open, onClose, phone, nudges, onAsk }: { open: 
           <h2 className="font-display text-lg leading-tight">{a.title}</h2>
           <p className="text-[0.8rem] text-cream/80">{a.subtitle}</p>
         </div>
-        {messages.length > 1 && (
-          <button type="button" onClick={restart} aria-label={a.restart} title={a.restart} className="grid size-10 place-items-center rounded-full hover:bg-cream/15 focus-visible:outline-turmeric">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 8.7M4.5 4v4.7h4.7" />
-            </svg>
-          </button>
-        )}
-        <button ref={closeButton} type="button" onClick={onClose} aria-label={a.close} className="grid size-10 place-items-center rounded-full hover:bg-cream/15 focus-visible:outline-turmeric">
-          <Icon name="close" className="size-5" strokeWidth={2} />
+        <button type="button" onClick={restart} aria-label={a.restart} title={a.restart} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-cream/15 focus-visible:outline-turmeric">
+          <svg viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 8.7M4.5 4v4.7h4.7" />
+          </svg>
+        </button>
+        <button ref={closeButton} type="button" onClick={onClose} aria-label={a.close} title={a.close} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-cream/15 focus-visible:outline-turmeric">
+          <Icon name="close" className="size-[22px]" strokeWidth={2} />
         </button>
       </header>
 
